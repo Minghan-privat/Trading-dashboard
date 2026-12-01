@@ -15,15 +15,22 @@ const positive = (value) => {
 const isDay = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+/* shares are kept to five decimal places, the precision brokers use for fractions of a share */
+VX.SHARE_DIGITS = 5;
+VX.roundShares = (x) => Math.round(x * 10 ** VX.SHARE_DIGITS) / 10 ** VX.SHARE_DIGITS;
+
 /* one position, checked field by field; null when it cannot be used */
 const cleanPosition = (p) => {
   if (!p || typeof p !== 'object') return null;
-  const invested = positive(p.invested);
   const price = positive(p.price);
   const name = text(p.name, 80);
   const sym = text(p.sym, 20);
-  if (!invested || !price || (!name && !sym)) return null;
-  return { id: text(p.id, 24) || newId(), sym, name: name || sym, invested, price, date: isDay(p.date) ? p.date : '', manual: positive(p.manual), note: text(p.note, 120) };
+  /* entries made before shares were typed in directly carry the euro amount instead: turn it into shares */
+  const typed = positive(p.shares);
+  const fromAmount = !typed && price && positive(p.invested) ? positive(p.invested) / price : null;
+  const shares = typed || fromAmount ? VX.roundShares(typed || fromAmount) : null;
+  if (!shares || !price || (!name && !sym)) return null;
+  return { id: text(p.id, 24) || newId(), sym, name: name || sym, shares, price, date: isDay(p.date) ? p.date : '', manual: positive(p.manual), note: text(p.note, 120) };
 };
 const cleanList = (list) => [...new Set((Array.isArray(list) ? list : []).map((s) => text(s, 20)).filter(Boolean))];
 const cleanRules = (r) => {
@@ -40,7 +47,7 @@ const cleanRules = (r) => {
   return out;
 };
 const cleanState = (raw) => ({
-  v: 1,
+  v: 2,
   positions: (Array.isArray(raw && raw.positions) ? raw.positions : []).map(cleanPosition).filter(Boolean),
   watch: cleanList(raw && raw.watch),
   hidden: cleanList(raw && raw.hidden),

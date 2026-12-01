@@ -12,7 +12,7 @@ GitHub Actions job.
 | --- | --- |
 | Overview | The VIX and S&P 500 at the last close, what followed days like this since 1990, six market gauges, your positions checked against your own sell rules, and index trends. |
 | Market | VIX and S&P 500 charts, plus: distance from the record close, VIX against the 3-month VIX, share of S&P 500 stocks above their 200-day average, the OFR financial stress index, the US 10-year yield, the yield curve, US dollars per euro, the S&P 500 in euro against dollars, US against Europe, Nasdaq-100 against the S&P 500, and a sector table. Under every graph: today's reading, what the S&P 500 did after readings like it, and how investors commonly use it. |
-| My positions | A form for your purchases (amount in euro, price per share in euro), what they are worth now, gain or loss, and which of your sell rules each one hits. |
+| My positions | A form for your purchases (number of shares to five decimal places, price per share in euro), what they are worth now, gain or loss, and which of your sell rules each one hits. Positions can be saved to a file and loaded in another browser. |
 | Ideas | A screen over about 740 stocks and ETFs with eight selectable rules, a watchlist, and a list of names to hide. |
 | VIX history | The evidence behind the VIX readings: what followed each regime, every fear episode since 1990, and simple timing rules against buy and hold. |
 

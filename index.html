@@ -600,13 +600,13 @@
 
     <section class="vx-card" id="pos-add">
       <h2 class="vx-h" id="pos-form-title">Add a position</h2>
-      <p class="vx-note">Enter what you invested in euro and the price you paid per share in euro; the number of shares follows from the two. For a share bought in several steps, one entry with the total amount and your average purchase price, as your broker shows it, is enough. Everything you enter stays in this browser.</p>
+      <p class="vx-note">Enter how many shares you hold and the price you paid per share in euro; the amount invested follows from the two. For a share bought in several steps, one entry with the total number of shares and your average purchase price, as your broker shows it, is enough. Everything you enter stays in this browser.</p>
       <form class="tb-form" id="pos-form" autocomplete="off" novalidate>
         <label class="tb-field tb-wide"><span>Stock or ETF</span>
           <input name="name" list="tb-names" required placeholder="Ticker or name, for example AAPL or Siemens">
         </label>
-        <label class="tb-field"><span>Amount invested, €</span>
-          <input name="invested" inputmode="decimal" required placeholder="1500">
+        <label class="tb-field"><span>Number of shares <i>up to 5 decimal places</i></span>
+          <input name="shares" inputmode="decimal" required placeholder="8.22368">
         </label>
         <label class="tb-field"><span>Purchase price per share, €</span>
           <input name="price" inputmode="decimal" required placeholder="182.40">
@@ -647,8 +647,8 @@
             <thead>
               <tr>
                 <th class="vx-l" data-field="name">Position</th>
+                <th data-field="shares">Shares</th>
                 <th data-field="invested">Invested</th>
-                <th data-field="price">Bought at</th>
                 <th data-field="now">Price now</th>
                 <th data-field="value">Worth now</th>
                 <th data-field="pl">Since purchase</th>

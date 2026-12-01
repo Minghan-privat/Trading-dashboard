@@ -10,6 +10,8 @@ VX.P = {
 };
 
 const round = VX.round;
+/* a number of shares: up to five decimal places, without trailing zeros */
+const shareCount = d3.format(',.' + VX.SHARE_DIGITS + '~f');
 
 dash.draw('pk', (el) => {
   el.textContent = VX.P[el.dataset.pk] == null ? '—' : F.n0(VX.P[el.dataset.pk]);
@@ -29,7 +31,8 @@ dash.calc('holdings', {
       const u = p.sym ? feed.get(p.sym) : feed.get(typed.toUpperCase()) || feed.get(typed.toUpperCase().replace('.', '-')) || byName.get(typed.toLowerCase()) || null;
       const fromFeed = u ? VX.toEuro(u.last, u.cur, fx) : null;
       const now = p.manual != null ? p.manual : fromFeed;
-      const shares = p.invested / p.price;
+      const shares = p.shares;
+      const invested = shares * p.price; /* what the shares cost at the purchase price */
       const value = now == null ? null : shares * now;
       return {
         id: p.id,
@@ -37,7 +40,7 @@ dash.calc('holdings', {
         name: !p.sym && u ? u.n : p.name,
         date: p.date,
         note: p.note,
-        invested: p.invested,
+        invested,
         price: p.price,
         manual: p.manual,
         shares,
@@ -46,7 +49,7 @@ dash.calc('holdings', {
         priced_on: p.manual != null || !u ? null : u.date,
         tracked: !!u,
         value,
-        pl: value == null ? null : value - p.invested,
+        pl: value == null ? null : value - invested,
         pl_pct: now == null ? null : round(100 * (now / p.price - 1), 1),
         gap200: u && u.avg200 ? round(100 * (u.last / u.avg200 - 1), 1) : null,
         from_high: u && u.hi52 ? round(100 * (u.last / u.hi52 - 1), 1) : null,
@@ -144,8 +147,8 @@ dash.draw('postable', (tbody) => {
       if (r.now != null) now.append(make('span', 'vx-span', r.source));
       const since = tone(cell(r.pl_pct == null ? '—' : F.sp1(r.pl_pct)), r.pl_pct);
       if (r.pl != null) since.append(make('span', 'vx-span', F.seur2(r.pl)));
-      const bought = cell(F.eur2(r.price));
-      bought.append(make('span', 'vx-span', d3.format(',.4~f')(r.shares) + ' shares'));
+      const held = cell(shareCount(r.shares));
+      held.append(make('span', 'vx-span', 'bought at ' + F.eur2(r.price)));
       const act = cell('', 'vx-t tb-rowact tb-stack');
       const edit = make('button', 'tb-link', 'Edit');
       edit.type = 'button';
@@ -163,8 +166,8 @@ dash.draw('postable', (tbody) => {
       act.append(edit, remove);
       tr.append(
         nameCell(r, true),
+        held,
         cell(F.eur2(r.invested)),
-        bought,
         now,
         cell(r.value == null ? '—' : F.eur2(r.value)),
         since,
@@ -184,7 +187,7 @@ dash.draw('postable', (tbody) => {
       const since = tone(cell(F.sp1(sum.pl_pct)), sum.pl_pct);
       since.append(make('span', 'vx-span', F.seur2(sum.pl)));
       const check = cell(sum.review + ' to review, ' + sum.keep + ' to keep', 'vx-t');
-      tr.append(label, cell(F.eur2(sum.invested)), cell(''), cell(''), cell(F.eur2(sum.value)), since, cell(''), cell(''), cell(''), check, cell(''));
+      tr.append(label, cell(''), cell(F.eur2(sum.invested)), cell(''), cell(F.eur2(sum.value)), since, cell(''), cell(''), cell(''), check, cell(''));
       out.push(tr);
     }
     return out;
@@ -305,8 +308,14 @@ const say = (words, bad) => {
   msg.classList.toggle('tb-bad', !!bad);
 };
 
+/* the number of shares as typed, kept to five decimal places; null when it is not a number above zero */
+const typedShares = () => {
+  const x = VX.parseAmount(field('shares').value);
+  return x > 0 && VX.roundShares(x) > 0 ? VX.roundShares(x) : null;
+};
+
 const reading = () => {
-  const invested = VX.parseAmount(field('invested').value, true);
+  const shares = typedShares();
   const price = VX.parseAmount(field('price').value);
   const typed = field('name').value.trim();
   const parts = [];
@@ -314,7 +323,8 @@ const reading = () => {
     const hit = resolve(typed);
     parts.push(hit.sym ? hit.name + ' (' + hit.sym + '), priced from the daily feed' : listedFor ? '“' + typed + '” is not in the price feed: add a price now to value it' : '“' + typed + '”');
   }
-  if (invested > 0 && price > 0) parts.push(F.eur2(invested) + ' at ' + F.eur2(price) + ' a share = ' + d3.format(',.4~f')(invested / price) + ' shares');
+  if (shares && price > 0) parts.push(shareCount(shares) + (shares === 1 ? ' share' : ' shares') + ' at ' + F.eur2(price) + ' = ' + F.eur2(shares * price) + ' invested');
+  else if (shares) parts.push(shareCount(shares) + (shares === 1 ? ' share' : ' shares'));
   role('reads').textContent = parts.length ? 'Reads as: ' + parts.join(' · ') : '';
 };
 form.addEventListener('input', reading);
@@ -332,7 +342,7 @@ function startEdit(id) {
   if (!p) return;
   form.dataset.edit = id;
   field('name').value = p.sym ? p.sym + ' · ' + p.name : p.name;
-  field('invested').value = VX.plainNumber(p.invested);
+  field('shares').value = String(p.shares);
   field('price').value = VX.plainNumber(p.price);
   field('date').value = p.date || '';
   field('manual').value = p.manual == null ? '' : VX.plainNumber(p.manual);
@@ -343,7 +353,7 @@ function startEdit(id) {
   say('');
   reading();
   document.getElementById('pos-add').scrollIntoView({ block: 'start', behavior: 'smooth' });
-  field('invested').focus({ preventScroll: true });
+  field('shares').focus({ preventScroll: true });
 }
 role('cancel').addEventListener('click', () => {
   stopEdit();
@@ -353,7 +363,7 @@ role('cancel').addEventListener('click', () => {
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const typed = field('name').value.trim();
-  const invested = VX.parseAmount(field('invested').value, true);
+  const shares = typedShares();
   const price = VX.parseAmount(field('price').value);
   const manualText = field('manual').value.trim();
   const manual = manualText ? VX.parseAmount(manualText) : null;
@@ -363,15 +373,15 @@ form.addEventListener('submit', (event) => {
     field(name).focus();
   };
   if (!typed) return fail('name', 'Enter a ticker or a name.');
-  if (!(invested > 0)) return fail('invested', 'Enter the amount you invested in euro, as a number above zero.');
+  if (!shares) return fail('shares', 'Enter how many shares you hold, as a number above zero. Fractions are kept to ' + VX.SHARE_DIGITS + ' decimal places.');
   if (!(price > 0)) return fail('price', 'Enter the price you paid per share in euro, as a number above zero.');
   if (manualText && !(manual > 0)) return fail('manual', 'The price now must be a number above zero, or left empty.');
   if (field('date').value && field('date').value > today) return fail('date', 'The purchase date lies in the future.');
   const hit = resolve(typed);
-  const entry = { sym: hit.sym, name: hit.name, invested, price, date: field('date').value, manual, note: field('note').value };
+  const entry = { sym: hit.sym, name: hit.name, shares, price, date: field('date').value, manual, note: field('note').value };
   const editing = form.dataset.edit;
   const saved = editing ? store.update(editing, entry) : store.add(entry);
-  if (!saved) return say('That could not be saved. Check the amounts.', true);
+  if (!saved) return say('That could not be saved. Check the number of shares and the price.', true);
   stopEdit();
   say((editing ? 'Saved the changes to ' : 'Added ') + saved.name + '.' + (!saved.sym && !saved.manual ? ' It has no price feed, so it stays unvalued until you add a price now.' : ''));
   field('name').focus();
