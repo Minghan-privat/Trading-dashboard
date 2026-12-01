@@ -6,7 +6,7 @@ const { F, make, cell, body } = VX.ui;
 const store = VX.store;
 
 VX.P = {
-  weightFrom: 4, /* the size rule only counts once this many positions are saved; with fewer, every one is large */
+  weightFrom: 4, /* the size rule only counts once this many positions have a price; with fewer, every one is large */
 };
 
 const round = VX.round;
@@ -19,18 +19,22 @@ dash.calc('holdings', {
   inputs: ['positions', 'sellrules'],
   optional: ['universe', 'market'],
   fn: (positions, rules, universe, market) => {
-    const feed = new Map(((universe && universe.rows) || []).map((r) => [r.s, r]));
+    const listed = ((universe && universe.rows) || []).filter((r) => r.g !== 'IDX');
+    const feed = new Map(listed.map((r) => [r.s, r]));
+    const byName = new Map(listed.map((r) => [r.n.toLowerCase(), r]));
     const fx = market && market.fx;
     const rows = positions.map((p) => {
-      const u = p.sym ? feed.get(p.sym) : null;
+      /* an entry saved before the price feed had loaded carries no ticker: match it by what was typed */
+      const typed = p.name.trim();
+      const u = p.sym ? feed.get(p.sym) : feed.get(typed.toUpperCase()) || feed.get(typed.toUpperCase().replace('.', '-')) || byName.get(typed.toLowerCase()) || null;
       const fromFeed = u ? VX.toEuro(u.last, u.cur, fx) : null;
       const now = p.manual != null ? p.manual : fromFeed;
       const shares = p.invested / p.price;
       const value = now == null ? null : shares * now;
       return {
         id: p.id,
-        sym: p.sym,
-        name: p.name,
+        sym: p.sym || (u ? u.s : ''),
+        name: !p.sym && u ? u.n : p.name,
         date: p.date,
         note: p.note,
         invested: p.invested,
@@ -49,7 +53,7 @@ dash.calc('holdings', {
       };
     });
     const total = d3.sum(rows, (r) => r.value || 0);
-    const countSize = rows.length >= VX.P.weightFrom;
+    const countSize = rows.filter((r) => r.value != null).length >= VX.P.weightFrom;
     for (const r of rows) {
       r.weight = r.value == null || !total ? null : round((100 * r.value) / total, 1);
       const hits = [];
@@ -302,7 +306,7 @@ const say = (words, bad) => {
 };
 
 const reading = () => {
-  const invested = VX.parseAmount(field('invested').value);
+  const invested = VX.parseAmount(field('invested').value, true);
   const price = VX.parseAmount(field('price').value);
   const typed = field('name').value.trim();
   const parts = [];
@@ -328,10 +332,10 @@ function startEdit(id) {
   if (!p) return;
   form.dataset.edit = id;
   field('name').value = p.sym ? p.sym + ' · ' + p.name : p.name;
-  field('invested').value = p.invested;
-  field('price').value = p.price;
+  field('invested').value = VX.plainNumber(p.invested);
+  field('price').value = VX.plainNumber(p.price);
   field('date').value = p.date || '';
-  field('manual').value = p.manual == null ? '' : p.manual;
+  field('manual').value = p.manual == null ? '' : VX.plainNumber(p.manual);
   field('note').value = p.note || '';
   role('submit').textContent = 'Save changes';
   role('cancel').hidden = false;
@@ -349,7 +353,7 @@ role('cancel').addEventListener('click', () => {
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const typed = field('name').value.trim();
-  const invested = VX.parseAmount(field('invested').value);
+  const invested = VX.parseAmount(field('invested').value, true);
   const price = VX.parseAmount(field('price').value);
   const manualText = field('manual').value.trim();
   const manual = manualText ? VX.parseAmount(manualText) : null;

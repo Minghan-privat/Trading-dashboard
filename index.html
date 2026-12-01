@@ -224,7 +224,7 @@
       </section>
       <section class="vx-card" id="m-stress">
         <h2 class="vx-h">Financial stress index</h2>
-        <p class="vx-note">The St. Louis Fed's weekly index of 18 interest rates, yield spreads and volatility measures. Zero is the long-run average; above zero, funding and credit markets are more strained than usual.</p>
+        <p class="vx-note">The daily index of the US Treasury's Office of Financial Research, built from 33 market measures such as yield spreads, valuations and interest rates. Zero is the average; above zero, markets are under more stress than usual. It arrives two business days late.</p>
         <p class="tb-latest" data-draw="minilast" data-chart="stress"></p>
         <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="stress" tabindex="0"></div>
       </section>
@@ -236,7 +236,7 @@
       </section>
       <section class="vx-card" id="m-y10">
         <h2 class="vx-h">US 10-year Treasury yield</h2>
-        <p class="vx-note">What lending to the US government for ten years pays, in % a year. Rising yields make future company profits worth less today and weigh most on expensive growth stocks.</p>
+        <p class="vx-note">What lending to the US government for ten years pays, in % a year (Cboe's TNX index). Rising yields make future company profits worth less today and weigh most on expensive growth stocks.</p>
         <p class="tb-latest" data-draw="minilast" data-chart="y10"></p>
         <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="y10" tabindex="0"></div>
       </section>
@@ -346,7 +346,7 @@
         <label class="tb-rule"><input type="checkbox" name="trend_on"><span>Trend: closed below its own <span data-draw="k" data-k="avgDays">—</span>-day average</span></label>
         <label class="tb-rule"><input type="checkbox" name="high_on"><span>Fall from the top: below its 52-week high by <input class="tb-num" name="high" inputmode="decimal" aria-label="Fall from the 52-week high in percent">% or more</span></label>
         <label class="tb-rule"><input type="checkbox" name="gain_on"><span>Gain line: up from the purchase price by <input class="tb-num" name="gain" inputmode="decimal" aria-label="Gain line in percent">% or more</span></label>
-        <label class="tb-rule"><input type="checkbox" name="weight_on"><span>Size: more than <input class="tb-num" name="weight" inputmode="decimal" aria-label="Largest share of the total in percent">% of all positions together, checked once <span data-draw="pk" data-pk="weightFrom">—</span> or more are saved</span></label>
+        <label class="tb-rule"><input type="checkbox" name="weight_on"><span>Size: more than <input class="tb-num" name="weight" inputmode="decimal" aria-label="Largest share of the total in percent">% of all positions together, checked once <span data-draw="pk" data-pk="weightFrom">—</span> or more have a price</span></label>
         <div class="tb-actions"><button type="button" class="tb-btn" data-role="rules-reset">Back to the starting values</button></div>
       </form>
     </section>
@@ -582,7 +582,7 @@
 
   <details class="vx-details" id="sources">
     <summary>Where the data comes from, and how fresh it is</summary>
-    <p>A job in the GitHub repository fetches new closes every morning from Tuesday to Saturday, after the US market has closed. VIX and 3-month VIX: Cboe. S&amp;P 500, financial stress index and Treasury yield: FRED, Federal Reserve Bank of St. Louis. Exchange rates: European Central Bank. Stock, ETF and index prices: Yahoo Finance. Company list: Wikipedia by way of the datasets/s-and-p-500-companies project (CC BY-SA 4.0). The data belongs to its providers and is shown here for personal use.</p>
+    <p>A job in the GitHub repository fetches new closes every morning from Tuesday to Saturday, after the US market has closed. VIX and 3-month VIX: Cboe. Financial stress index: Office of Financial Research, US Treasury. Exchange rates: European Central Bank. S&amp;P 500 history: S&amp;P Dow Jones Indices by way of FRED, Federal Reserve Bank of St. Louis. New S&amp;P 500 closes, the 10-year Treasury yield, and stock, ETF and index prices: Yahoo Finance. Company list: Wikipedia by way of the datasets/s-and-p-500-companies project (CC BY-SA 4.0). The data belongs to its providers and is shown here for personal use.</p>
     <div class="vx-scroll">
       <table class="vx-table" data-source="meta" data-row-key="id">
         <thead>

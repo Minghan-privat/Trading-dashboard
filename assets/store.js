@@ -141,8 +141,10 @@ VX.store = {
   },
 };
 
-/* a number as people type it: 1500, 1,500.50, 1.500,50 and 182,40 all read the way they were meant */
-VX.parseAmount = (input) => {
+/* A number as people type it: 1500, 1,500.50, 1.500,50 and 182,40 all read the way they were meant.
+   One mark followed by exactly three digits is ambiguous (1.500 or 98,305): for an amount of money it is
+   read as a thousands mark, for a price per share or a percentage as a decimal mark. */
+VX.parseAmount = (input, amount) => {
   let s = String(input == null ? '' : input).replace(/[\s€$%]/g, '');
   if (!s || /[^0-9.,]/.test(s)) return null;
   const comma = s.lastIndexOf(',');
@@ -152,14 +154,17 @@ VX.parseAmount = (input) => {
     s = s.split(decimal === ',' ? '.' : ',').join('');
     s = s.replace(decimal, '.');
   } else if (comma >= 0 || dot >= 0) {
-    const mark = comma >= 0 ? ',' : '.';
-    const parts = s.split(mark);
-    /* one mark followed by exactly three digits is a thousands mark (1,500), unless the number starts with a zero (0,125) */
-    const thousands = parts.length > 2 || (parts[1].length === 3 && parts[0] !== '0' && parts[0] !== '');
-    s = thousands ? parts.join('') : parts.join('.');
+    const parts = s.split(comma >= 0 ? ',' : '.');
+    const grouped = parts.length > 2 || (!!amount && parts[1].length === 3 && parts[0] !== '' && parts[0] !== '0');
+    s = grouped ? parts.join('') : parts.join('.');
   }
   const x = parseFloat(s);
   return Number.isFinite(x) ? x : null;
+};
+/* a stored number written back into a form field so that it reads the same way again */
+VX.plainNumber = (x) => {
+  const s = String(x);
+  return /\.\d{3}$/.test(s) ? s + '0' : s;
 };
 
 dash.local('positions', () => VX.store.positions());

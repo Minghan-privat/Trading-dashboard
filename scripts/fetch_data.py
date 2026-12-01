@@ -4,8 +4,8 @@
 Reads public market data and writes the files in data/ that the page loads:
 
   data/vix.csv        VIX daily close since 1990                (Cboe)
-  data/spx.csv        S&P 500 daily close                       (the file in the repo, extended from FRED)
-  data/market.json    supporting series and exchange rates      (Cboe, FRED, ECB, own calculation)
+  data/spx.csv        S&P 500 daily close                       (the file in the repo, extended from Yahoo Finance)
+  data/market.json    supporting series and exchange rates      (Cboe, OFR, ECB, Yahoo Finance, own calculation)
   data/universe.json  one row of price statistics per stock, ETF and index (Yahoo Finance)
   data/meta.json      when the job ran and what each source returned
 
@@ -40,7 +40,8 @@ CONFIG = ROOT / "config"
 HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) trading-dashboard data job", "Accept": "*/*"}
 CBOE = "https://cdn.cboe.com/api/global/us_indices/daily_prices/{}_History.csv"
 VIX_MIRROR = "https://raw.githubusercontent.com/datasets/finance-vix/main/data/vix-daily.csv"
-FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd={}"
+FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd={}"  # often times out from GitHub's runners: a fallback only
+OFR_FSI = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
 ECB_ZIP = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
 ECB_API = "https://data-api.ecb.europa.eu/service/data/EXR/D.{}.EUR.SP00.A?format=csvdata&startPeriod={}"
 SP500_LIST = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
@@ -48,6 +49,7 @@ SP500_LIST = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/m
 FX_CODES = ["USD", "GBP", "CHF", "DKK", "SEK", "NOK"]
 SERIES_START = "1990-01-01"
 YEAR = 252  # sessions in a year
+PAUSE = 1.0  # seconds between Yahoo batches; longer waits are multiples of it
 SUFFIX_CURRENCY = {
     "DE": "EUR", "PA": "EUR", "AS": "EUR", "MI": "EUR", "MC": "EUR", "BR": "EUR", "HE": "EUR",
     "VI": "EUR", "IR": "EUR", "LS": "EUR", "SW": "CHF", "L": "GBp", "CO": "DKK", "ST": "SEK", "OL": "NOK",
@@ -68,7 +70,7 @@ def report(source: str, label: str, ok: bool, last: str | None = None, note: str
 # ---------- fetching ----------
 
 
-def fetch(url: str, tries: int = 3, timeout: int = 45) -> bytes:
+def fetch(url: str, tries: int = 3, timeout: int = 30) -> bytes:
     error: Exception | None = None
     for attempt in range(tries):
         try:
@@ -80,8 +82,17 @@ def fetch(url: str, tries: int = 3, timeout: int = 45) -> bytes:
         except Exception as exc:  # noqa: BLE001 - any failure is retried, then reported
             error = exc
             log(f"  attempt {attempt + 1} failed for {url}: {exc}")
-            time.sleep(4 * (attempt + 1))
+            if attempt + 1 < tries:
+                time.sleep(PAUSE * 3 * (attempt + 1))
     raise RuntimeError(f"could not fetch {url}: {error}")
+
+
+def last_complete_day() -> pd.Timestamp:
+    """The latest calendar day whose sessions in Europe and the US are over. Yahoo returns the running
+    session as if it were a close, so anything after this day is left out. From 22:00 UTC today counts."""
+    now = dt.datetime.now(dt.timezone.utc)
+    today = pd.Timestamp(now.date())
+    return today if now.hour >= 22 else today - pd.Timedelta(days=1)
 
 
 # ---------- parsing (pure functions, covered by the tests) ----------
@@ -277,6 +288,8 @@ def yahoo_closes(symbols: list[str], period: str = "2y", chunk: int = 60) -> dic
     """Daily closes (split-adjusted, not dividend-adjusted) for many symbols. Missing ones are simply absent."""
     import yfinance as yf  # imported here so the rest of the job runs without it
 
+    cutoff = last_complete_day()
+
     def pull(batch: list[str]) -> dict[str, pd.Series]:
         frame = yf.download(batch, period=period, interval="1d", auto_adjust=False, actions=False,
                             group_by="ticker", threads=True, progress=False, timeout=30)
@@ -305,22 +318,36 @@ def yahoo_closes(symbols: list[str], period: str = "2y", chunk: int = 60) -> dic
             if index.tz is not None:
                 index = index.tz_localize(None)
             series.index = index.normalize()
-            out[symbol] = series[~series.index.duplicated(keep="last")].sort_index()
+            series = series[~series.index.duplicated(keep="last")].sort_index()
+            series = series[series.index <= cutoff]
+            if len(series):
+                out[symbol] = series
         return out
 
     got: dict[str, pd.Series] = {}
+
+    def ask(batch: list[str], what: str) -> None:
+        try:
+            got.update(pull(batch))
+        except Exception as exc:  # noqa: BLE001
+            log(f"  Yahoo {what}: {exc}")
+
     for start in range(0, len(symbols), chunk):
         batch = symbols[start:start + chunk]
         for attempt in range(3):
-            try:
-                got.update(pull([s for s in batch if s not in got]))
-            except Exception as exc:  # noqa: BLE001
-                log(f"  Yahoo batch {start // chunk + 1}, attempt {attempt + 1}: {exc}")
-            if all(s in got for s in batch):
+            ask([s for s in batch if s not in got], f"batch {start // chunk + 1}, attempt {attempt + 1}")
+            # a batch that mostly answered is done: a few missing names get one more try at the end
+            if sum(s in got for s in batch) >= 0.8 * len(batch):
                 break
-            time.sleep(6 * (attempt + 1))
+            time.sleep(PAUSE * 8 * (attempt + 1))
         log(f"  Yahoo: {len(got)} of {min(start + chunk, len(symbols))} so far")
-        time.sleep(1.5)
+        time.sleep(PAUSE)
+    left = [s for s in symbols if s not in got]
+    if left and len(got) >= 0.5 * len(symbols):
+        time.sleep(PAUSE * 5)
+        for start in range(0, len(left), chunk):
+            ask(left[start:start + chunk], "second pass")
+        log(f"  Yahoo: {len(got)} of {len(symbols)} after a second pass for {len(left)} names")
     return got
 
 
@@ -361,24 +388,25 @@ def update_spx(vix: pd.Series) -> pd.Series:
         report("spx", "S&P 500 close", False, None, "data/spx.csv is missing")
         return old
     since = day(old.index[-1] - pd.Timedelta(days=40))
-    found: list[tuple[str, pd.Series]] = []
+    merged = old.copy()
+    used, answered = [], 0
     for origin, getter in (
-        ("FRED", lambda: parse_close(fetch(FRED.format("SP500", since)))),
         ("Yahoo Finance", lambda: yahoo_closes(["^GSPC"], period="3mo")["^GSPC"]),
+        ("FRED", lambda: parse_close(fetch(FRED.format("SP500", since), tries=1, timeout=20))),
     ):
+        if answered and len(vix) and merged.index[-1] >= vix.index[-1]:
+            break  # already level with the VIX file: no need to ask a second source
         try:
-            found.append((origin, getter().round(2)))
+            series = getter().round(2)
         except Exception as exc:  # noqa: BLE001
             log(f"  S&P 500 from {origin} failed: {exc}")
-        # FRED alone is enough when it already reaches the latest VIX session
-        if found and len(vix) and found[-1][1].index[-1] >= vix.index[-1]:
-            break
-    if not found:
-        report("spx", "S&P 500 close", False, day(old.index[-1]), "no source answered; kept the existing file")
-        return old
-    merged = old.copy()
-    used = []
-    for origin, series in found:
+            continue
+        # the days both have must agree, or this is not the same index
+        both = series.index.intersection(old.index[-30:])
+        if len(both) and (series[both] / old[both] - 1).abs().max() > 0.002:
+            log(f"  S&P 500 from {origin} disagrees with the file on shared days; not used")
+            continue
+        answered += 1
         extra = series[series.index > merged.index[-1]]
         if len(vix):  # the page reads both closes for a day, so never run ahead of the VIX file
             extra = extra[extra.index <= vix.index[-1]]
@@ -392,6 +420,9 @@ def update_spx(vix: pd.Series) -> pd.Series:
         if len(extra):
             merged = pd.concat([merged, extra])
             used.append(origin)
+    if not answered:
+        report("spx", "S&P 500 close", False, day(old.index[-1]), "no source answered; kept the existing file")
+        return old
     if len(merged) > len(old):
         write_close_file(path, merged)
     note = f"{len(merged) - len(old)} new closes" + (f" from {' and '.join(used)}" if used else "")
@@ -411,13 +442,36 @@ def cboe_series(market: dict, key: str, code: str, label: str) -> None:
         report(key, label, False, day(old.index[-1]) if len(old) else None, f"{exc}; kept what was there")
 
 
-def fred_series(market: dict, key: str, code: str, label: str, digits: int) -> None:
+def update_stress(market: dict) -> None:
+    """OFR Financial Stress Index: daily, zero is the average. The first value column of the file is the index."""
+    key, label = "stress", "Financial stress index (Office of Financial Research)"
+    stored = market["series"].get(key) or {}
+    old = from_pairs(stored) if stored.get("source") == "ofr" else pd.Series(dtype=float)
+    try:
+        new = parse_close(fetch(OFR_FSI))
+        new = new[(new > -20) & (new < 60)]
+        if len(new) < 250:
+            raise ValueError(f"only {len(new)} usable rows")
+        merged = prefer_new(old, new)
+        market["series"][key] = {**to_pairs(merged, 3), "source": "ofr"}
+        report(key, label, True, day(merged.index[-1]), f"{len(merged):,} values")
+    except Exception as exc:  # noqa: BLE001
+        report(key, label, False, day(old.index[-1]) if len(old) else None, f"{exc}; kept what was there")
+
+
+def update_yield(market: dict) -> None:
+    """US 10-year Treasury yield as Cboe's TNX index, which Yahoo Finance carries with its full history."""
+    key, label = "y10", "US 10-year Treasury yield (Cboe TNX, Yahoo Finance)"
     old = from_pairs(market["series"].get(key))
     try:
-        new = parse_close(fetch(FRED.format(code, SERIES_START)))
+        new = yahoo_closes(["^TNX"], period="max")["^TNX"]
+        if new.iloc[-1] > 20:  # quoted as ten times the yield
+            new = new / 10
+        new = new[(new > 0) & (new < 20) & (new.index >= SERIES_START)]
+        if len(new) < 250:
+            raise ValueError(f"only {len(new)} usable rows")
         merged = prefer_new(old, new)
-        merged = merged[merged.index >= SERIES_START]
-        market["series"][key] = to_pairs(merged, digits)
+        market["series"][key] = to_pairs(merged, 3)
         report(key, label, True, day(merged.index[-1]), f"{len(merged):,} values")
     except Exception as exc:  # noqa: BLE001
         report(key, label, False, day(old.index[-1]) if len(old) else None, f"{exc}; kept what was there")
@@ -515,7 +569,7 @@ def update_universe(market: dict) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--skip", default="", help="comma-separated sources to leave out: vix, spx, vix3m, fred, fx, universe")
+    parser.add_argument("--skip", default="", help="comma-separated sources to leave out: vix, spx, vix3m, stress, y10, fx, universe")
     args = parser.parse_args()
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     DATA.mkdir(exist_ok=True)
@@ -544,11 +598,8 @@ def main() -> int:
     step("spx", lambda: update_spx(vix))
     step("vix3m", lambda: cboe_series(market, "vix3m", "VIX3M", "3-month VIX close (Cboe)"))
 
-    def do_fred():
-        fred_series(market, "stress", "STLFSI4", "Financial stress index (St. Louis Fed)", 3)
-        fred_series(market, "y10", "DGS10", "US 10-year Treasury yield (Federal Reserve)", 2)
-
-    step("fred", do_fred)
+    step("stress", lambda: update_stress(market))
+    step("y10", lambda: update_yield(market))
     step("fx", lambda: update_fx(market))
     step("universe", lambda: update_universe(market))
 

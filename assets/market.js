@@ -11,7 +11,7 @@ const G = (VX.G = {
   vix: K.edges[1], /* VIX at or above the top of the Normal zone */
   term: 1, /* VIX divided by 3-month VIX */
   breadth: 50, /* % of S&P 500 members above their own 200-day average */
-  stress: 0, /* St. Louis Fed index: zero is the long-run average */
+  stress: 0, /* OFR Financial Stress Index: zero is the average */
 });
 
 dash.draw('g', (el) => {
@@ -96,7 +96,7 @@ const MINI = {
     tick: (v) => F.s1(v),
     refs: [{ v: G.stress, label: 'average' }],
     domain: (lo, hi) => [Math.min(lo, -1) - 0.2, Math.max(hi, 1) + 0.2],
-    says: (v) => (v <= G.stress ? 'below the long-run average' : 'above the long-run average'),
+    says: (v) => (v <= G.stress ? 'stress is below average' : 'stress is above average'),
     stressed: (v) => v > G.stress,
   },
   eurusd: {

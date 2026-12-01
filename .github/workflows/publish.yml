@@ -1,0 +1,32 @@
+name: Publish the site
+
+# GitHub Pages serves the gh-pages branch. This job keeps that branch identical to main
+# after every push, so main stays the one place to edit.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Copy main to gh-pages
+        run: |
+          if git merge-base --is-ancestor HEAD origin/gh-pages 2>/dev/null; then
+            echo "gh-pages already contains this commit."
+          else
+            git push origin HEAD:refs/heads/gh-pages
+          fi

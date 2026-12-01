@@ -11,7 +11,7 @@ GitHub Actions job.
 | Tab | What it shows |
 | --- | --- |
 | Overview | The VIX and S&P 500 at the last close, what followed days like this since 1990, six market gauges, your positions checked against your own sell rules, and index trends. |
-| Market | VIX and S&P 500 charts, plus: distance from the record close, VIX against the 3-month VIX, share of S&P 500 stocks above their 200-day average, the St. Louis Fed financial stress index, US dollars per euro, the US 10-year yield. |
+| Market | VIX and S&P 500 charts, plus: distance from the record close, VIX against the 3-month VIX, share of S&P 500 stocks above their 200-day average, the OFR financial stress index, US dollars per euro, the US 10-year yield. |
 | My positions | A form for your purchases (amount in euro, price per share in euro), what they are worth now, gain or loss, and which of your sell rules each one hits. |
 | Ideas | A screen over about 740 stocks and ETFs with eight selectable rules, a watchlist, and a list of names to hide. |
 | VIX history | The evidence behind the VIX readings: what followed each regime, every fear episode since 1990, and simple timing rules against buy and hold. |
@@ -30,11 +30,15 @@ see them. Use **My positions → Save a backup file** to keep a copy or to move 
 (after each US close), on demand from the Actions tab, and whenever the script or the lists in `config/`
 change. It writes the files in `data/` and commits them.
 
+`main` is the branch to edit. GitHub Pages serves the `gh-pages` branch, which the two workflows keep
+identical to `main` (`publish.yml` after every push, `update-data.yml` after every data update), so
+there is never a reason to change `gh-pages` by hand.
+
 | File | Content | Source |
 | --- | --- | --- |
 | `data/vix.csv` | VIX daily close since 1990 | Cboe |
-| `data/spx.csv` | S&P 500 daily close since 1989 | FRED (Federal Reserve Bank of St. Louis); Yahoo Finance as fallback |
-| `data/market.json` | 3-month VIX, financial stress index, 10-year Treasury yield, euro exchange rates, market breadth | Cboe, FRED, European Central Bank, own calculation |
+| `data/spx.csv` | S&P 500 daily close since 1989 | history from FRED (Federal Reserve Bank of St. Louis); new closes from Yahoo Finance |
+| `data/market.json` | 3-month VIX, financial stress index, 10-year Treasury yield, euro exchange rates, market breadth | Cboe, Office of Financial Research, Yahoo Finance, European Central Bank, own calculation |
 | `data/universe.json` | One row of price statistics per stock, ETF and index | Yahoo Finance |
 | `data/meta.json` | When the job ran and what every source returned | the job itself |
 
@@ -61,8 +65,8 @@ python -m http.server 8000            # then open http://localhost:8000
 
 ## Data and licences
 
-The market data belongs to its providers (Cboe, S&P Dow Jones Indices via FRED, the Federal Reserve,
-the European Central Bank, Yahoo Finance) and is kept here for personal, non-commercial use. The
+The market data belongs to its providers (Cboe, S&P Dow Jones Indices via FRED, the Office of Financial
+Research, the European Central Bank, Yahoo Finance) and is kept here for personal, non-commercial use. The
 company list in `config/sp500.csv` and the names derived from it are from Wikipedia by way of
 datasets/s-and-p-500-companies, licensed CC BY-SA 4.0. `assets/d3.min.js` is D3 7.9.0, © Mike Bostock,
 ISC licence.

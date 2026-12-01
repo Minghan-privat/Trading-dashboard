@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -54,4 +56,15 @@ jobs:
             git commit -m "Update market data ($(date -u +%Y-%m-%d))"
             git pull --rebase --autostash origin main
             git push origin HEAD:main
+          fi
+
+      # GitHub Pages serves the gh-pages branch; pushes made by this job do not start the
+      # Publish workflow, so the copy is made here as well.
+      - name: Publish to gh-pages
+        run: |
+          git fetch origin gh-pages || true
+          if git merge-base --is-ancestor HEAD origin/gh-pages 2>/dev/null; then
+            echo "gh-pages already contains this commit."
+          else
+            git push origin HEAD:refs/heads/gh-pages
           fi

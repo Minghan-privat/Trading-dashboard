@@ -25,7 +25,8 @@
 .tb-tabs button:hover { color: var(--color-fg); }
 .tb-tabs button[aria-selected='true'] { color: var(--color-fg); border-bottom-color: var(--color-fg); }
 .tb-tabs button:focus-visible { outline: 2px solid var(--vx-c0); outline-offset: -2px; border-radius: 4px; }
-.tb-panel { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.tb-panel { display: flex; flex-direction: column; gap: var(--cds-gap-lg); min-width: 0; }
+.tb-panel > *, .tb-grid > *, .tb-two > * { min-width: 0; }
 .tb-panel[hidden] { display: none; }
 
 /* grids */
@@ -153,3 +154,8 @@
 /* small charts in a row start at the same height, however long their notes are */
 .tb-grid > .vx-card { display: flex; flex-direction: column; }
 .tb-grid > .vx-card .tb-latest { margin-top: auto; padding-top: var(--cds-gap-sm); }
+
+/* a scroll box is the frame for anything positioned inside it, so nothing in a wide table widens the page */
+.vx-scroll { position: relative; }
+.tb-filters .vx-seg { min-width: 0; max-width: 100%; }
+.tb-filters .dash-select { min-width: 0; text-overflow: ellipsis; }
