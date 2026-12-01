@@ -460,22 +460,46 @@ def update_stress(market: dict) -> None:
         report(key, label, False, day(old.index[-1]) if len(old) else None, f"{exc}; kept what was there")
 
 
-def update_yield(market: dict) -> None:
-    """US 10-year Treasury yield as Cboe's TNX index, which Yahoo Finance carries with its full history."""
-    key, label = "y10", "US 10-year Treasury yield (Cboe TNX, Yahoo Finance)"
-    old = from_pairs(market["series"].get(key))
+# Long daily histories that Yahoo Finance carries: key, symbol, label, decimals, lowest and highest plausible value, kind
+YAHOO_SERIES = [
+    ("y10", "^TNX", "US 10-year Treasury yield (Cboe TNX, Yahoo Finance)", 3, 0.0, 20.0, "yield"),
+    ("y3m", "^IRX", "US 3-month Treasury bill yield (Cboe IRX, Yahoo Finance)", 3, -1.0, 20.0, "bill"),
+    ("stoxx", "^STOXX", "STOXX Europe 600 (Yahoo Finance)", 2, 20.0, 1e5, "index"),
+    ("ndx", "^NDX", "Nasdaq-100 (Yahoo Finance)", 2, 50.0, 1e6, "index"),
+]
+
+
+def bill_yield(discount: pd.Series) -> pd.Series:
+    """A 13-week Treasury bill is quoted as a discount rate on a 360-day year. This turns it into the
+    yield an investor earns over a 365-day year, which is what a 10-year yield is compared with."""
+    d = discount / 100
+    return 100 * 365 * d / (360 - 91 * d)
+
+
+def update_yahoo_series(market: dict) -> None:
     try:
-        new = yahoo_closes(["^TNX"], period="max")["^TNX"]
-        if new.iloc[-1] > 20:  # quoted as ten times the yield
-            new = new / 10
-        new = new[(new > 0) & (new < 20) & (new.index >= SERIES_START)]
-        if len(new) < 250:
-            raise ValueError(f"only {len(new)} usable rows")
-        merged = prefer_new(old, new)
-        market["series"][key] = to_pairs(merged, 3)
-        report(key, label, True, day(merged.index[-1]), f"{len(merged):,} values")
+        closes = yahoo_closes([row[1] for row in YAHOO_SERIES], period="max")
     except Exception as exc:  # noqa: BLE001
-        report(key, label, False, day(old.index[-1]) if len(old) else None, f"{exc}; kept what was there")
+        log(f"  Yahoo Finance long histories failed: {exc}")
+        closes = {}
+    for key, symbol, label, digits, low, high, kind in YAHOO_SERIES:
+        old = from_pairs(market["series"].get(key))
+        try:
+            if symbol not in closes:
+                raise ValueError("Yahoo Finance returned nothing")
+            new = closes[symbol]
+            if kind != "index" and new.iloc[-250:].median() > 20:  # quoted as ten times the rate
+                new = new / 10
+            if kind == "bill":
+                new = bill_yield(new)
+            new = new[(new > low) & (new < high) & (new.index >= SERIES_START)]
+            if len(new) < 250:
+                raise ValueError(f"only {len(new)} usable rows")
+            merged = prefer_new(old, new)
+            market["series"][key] = to_pairs(merged, digits)
+            report(key, label, True, day(merged.index[-1]), f"{len(merged):,} values since {merged.index[0].year}")
+        except Exception as exc:  # noqa: BLE001
+            report(key, label, False, day(old.index[-1]) if len(old) else None, f"{exc}; kept what was there")
 
 
 def update_fx(market: dict) -> None:
@@ -570,7 +594,7 @@ def update_universe(market: dict) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--skip", default="", help="comma-separated sources to leave out: vix, spx, vix3m, stress, y10, fx, universe")
+    parser.add_argument("--skip", default="", help="comma-separated sources to leave out: vix, spx, vix3m, stress, yahoo, fx, universe")
     args = parser.parse_args()
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     DATA.mkdir(exist_ok=True)
@@ -600,7 +624,7 @@ def main() -> int:
     step("vix3m", lambda: cboe_series(market, "vix3m", "VIX3M", "3-month VIX close (Cboe)"))
 
     step("stress", lambda: update_stress(market))
-    step("y10", lambda: update_yield(market))
+    step("yahoo", lambda: update_yahoo_series(market))
     step("fx", lambda: update_fx(market))
     step("universe", lambda: update_universe(market))
 
