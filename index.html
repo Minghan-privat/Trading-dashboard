@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Trading dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/vx.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="dash-root">
+<div class="vx">
+
+  <header id="top">
+    <div class="tb-head">
+      <h1 class="vx-title">Trading dashboard</h1>
+      <p class="tb-fresh" data-draw="fresh"></p>
+    </div>
+    <p class="vx-lede">The VIX closed at <b class="dash-skeleton" data-draw="v" data-source="now" data-field="vix" data-row="0" data-fmt="n2">—</b> on <b class="dash-skeleton" data-draw="v" data-source="now" data-field="date" data-row="0" data-fmt="date">—</b>: <b class="dash-skeleton" data-draw="v" data-source="now" data-field="zone" data-row="0">—</b> (<span class="dash-skeleton" data-draw="v" data-source="now" data-field="zone_span" data-row="0">—</span>), and <b class="dash-skeleton" data-draw="v" data-source="now" data-field="vix_week" data-row="0" data-fmt="s2">—</b> points against <span data-draw="k" data-k="week">—</span> sessions earlier. The S&amp;P 500 closed <b class="dash-skeleton" data-draw="v" data-source="now" data-field="drawdown" data-row="0" data-fmt="sp1">—</b> from its record and <b class="dash-skeleton" data-draw="v" data-source="now" data-field="gap200" data-row="0" data-fmt="sp1">—</b> from its <span data-draw="k" data-k="avgDays">—</span>-day average.</p>
+    <p class="vx-stale" hidden>These closes are <b data-draw="age">—</b> days old. The daily update has not delivered newer ones, so check a live source before acting on anything here.</p>
+  </header>
+
+  <nav class="tb-tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview">Overview</button>
+    <button type="button" role="tab" id="tab-market" data-tab="market" aria-controls="panel-market">Market</button>
+    <button type="button" role="tab" id="tab-positions" data-tab="positions" aria-controls="panel-positions">My positions</button>
+    <button type="button" role="tab" id="tab-ideas" data-tab="ideas" aria-controls="panel-ideas">Ideas</button>
+    <button type="button" role="tab" id="tab-evidence" data-tab="evidence" aria-controls="panel-evidence">VIX history</button>
+  </nav>
+
+  <!-- ===================== Overview ===================== -->
+  <div class="tb-panel" role="tabpanel" id="panel-overview" data-panel="overview" aria-labelledby="tab-overview">
+
+    <section class="vx-tiles" id="now">
+      <div class="vx-card" id="tile-vix">
+        <p class="vx-label">VIX close</p>
+        <p class="vx-value"><span class="dash-skeleton" data-draw="v" data-source="now" data-field="vix" data-row="0" data-fmt="n2">—</span></p>
+        <p class="vx-zone" data-draw="zone"></p>
+        <p class="vx-sub"><b class="dash-skeleton" data-draw="v" data-source="now" data-field="vix_day" data-row="0" data-fmt="s2">—</b> on the day, <b class="dash-skeleton" data-draw="v" data-source="now" data-field="vix_week" data-row="0" data-fmt="s2">—</b> in <span data-draw="k" data-k="week">—</span> sessions</p>
+      </div>
+      <div class="vx-card" id="tile-rank">
+        <p class="vx-label">Days with a lower VIX close</p>
+        <p class="vx-value"><span class="dash-skeleton" data-draw="v" data-source="now" data-field="rank_all" data-row="0" data-fmt="p0">—</span></p>
+        <p class="vx-sub">of all days since <span class="dash-skeleton" data-draw="v" data-source="now" data-field="first_date" data-row="0" data-fmt="year">—</span>, and <b class="dash-skeleton" data-draw="v" data-source="now" data-field="rank_year" data-row="0" data-fmt="p0">—</b> of the past year. Middle value of all days: <b class="dash-skeleton" data-draw="v" data-source="now" data-field="vix_median" data-row="0" data-fmt="n2">—</b></p>
+      </div>
+      <div class="vx-card" id="tile-spx">
+        <p class="vx-label">S&amp;P 500 close</p>
+        <p class="vx-value"><span class="dash-skeleton" data-draw="v" data-source="now" data-field="spx" data-row="0" data-fmt="n2">—</span></p>
+        <p class="vx-sub"><b class="dash-skeleton" data-draw="v" data-source="now" data-field="spx_day" data-row="0" data-fmt="sp2" data-tone="updown">—</b> on the day, <b class="dash-skeleton" data-draw="v" data-source="now" data-field="drawdown" data-row="0" data-fmt="sp1">—</b> from the record close of <span class="dash-skeleton" data-draw="v" data-source="now" data-field="record" data-row="0" data-fmt="n2">—</span> on <span class="dash-skeleton" data-draw="v" data-source="now" data-field="record_date" data-row="0" data-fmt="date">—</span></p>
+      </div>
+      <div class="vx-card" id="tile-trend">
+        <p class="vx-label">S&amp;P 500 against its <span data-draw="k" data-k="avgDays">—</span>-day average</p>
+        <p class="vx-value"><span class="dash-skeleton" data-draw="v" data-source="now" data-field="gap200" data-row="0" data-fmt="sp1">—</span></p>
+        <p class="vx-sub">The index is <b class="dash-skeleton" data-draw="v" data-source="now" data-field="trend" data-row="0">—</b> the average, which stands at <span class="dash-skeleton" data-draw="v" data-source="now" data-field="avg200" data-row="0" data-fmt="n2">—</span></p>
+      </div>
+    </section>
+
+    <section class="vx-card" id="regime">
+      <div class="tb-cardhead">
+        <h2 class="vx-h">Today's regime: VIX <span class="dash-skeleton" data-draw="v" data-source="today" data-field="zone" data-row="0">—</span>, S&amp;P 500 <span class="dash-skeleton" data-draw="v" data-source="today" data-field="trend" data-row="0">—</span> its <span data-draw="k" data-k="avgDays">—</span>-day average</h2>
+        <div class="vx-seg">
+          <span class="vx-seg-label">Look ahead</span>
+          <div class="vx-seg-btns" role="group" aria-label="Look-ahead period">
+            <button type="button" data-horizon="3m" aria-pressed="false">3 months</button>
+            <button type="button" data-horizon="6m" aria-pressed="false">6 months</button>
+            <button type="button" data-horizon="12m" aria-pressed="false">12 months</button>
+          </div>
+        </div>
+      </div>
+      <p class="vx-note">What the S&amp;P 500 did after days like this since <span class="dash-skeleton" data-draw="v" data-source="now" data-field="first_date" data-row="0" data-fmt="year">—</span>, counted from the next close. A record of the past, not a forecast.</p>
+      <div class="vx-stats">
+        <div id="stat-higher">
+          <p class="vx-label">Index higher <span data-draw="hl">—</span> later</p>
+          <p class="vx-value"><span class="dash-skeleton" data-draw="v" data-source="today" data-field="higher" data-row="0" data-fmt="p0">—</span></p>
+          <p class="vx-sub">All days: <b class="dash-skeleton" data-draw="v" data-source="today" data-field="base_higher" data-row="0" data-fmt="p0">—</b></p>
+        </div>
+        <div id="stat-avg">
+          <p class="vx-label">Average change over <span data-draw="hl">—</span></p>
+          <p class="vx-value"><span class="dash-skeleton" data-draw="v" data-source="today" data-field="avg" data-row="0" data-fmt="sp1">—</span></p>
+          <p class="vx-sub">All days: <b class="dash-skeleton" data-draw="v" data-source="today" data-field="base_avg" data-row="0" data-fmt="sp1">—</b></p>
+        </div>
+        <div id="stat-bad">
+          <p class="vx-label">One time in ten, worse than</p>
+          <p class="vx-value"><span class="dash-skeleton" data-draw="v" data-source="today" data-field="bad" data-row="0" data-fmt="sp1">—</span></p>
+          <p class="vx-sub">All days: <b class="dash-skeleton" data-draw="v" data-source="today" data-field="base_bad" data-row="0" data-fmt="sp1">—</b></p>
+        </div>
+        <div id="stat-days">
+          <p class="vx-label">Days like this</p>
+          <p class="vx-value"><span class="dash-skeleton" data-draw="v" data-source="today" data-field="days" data-row="0" data-fmt="n0">—</span></p>
+          <p class="vx-sub"><b class="dash-skeleton" data-draw="v" data-source="today" data-field="share" data-row="0" data-fmt="p0">—</b> of all days</p>
+        </div>
+      </div>
+      <p class="vx-near" hidden>The index is within <span data-draw="k" data-k="near">—</span>% of its average, so the trend half of this label can flip in a single session. On the other side of the average the same VIX zone reads <b data-draw="v" data-source="today" data-field="other_higher" data-row="0" data-fmt="p0">—</b> higher and <b data-draw="v" data-source="today" data-field="other_avg" data-row="0" data-fmt="sp1">—</b> on average.</p>
+    </section>
+
+    <div class="tb-two">
+      <section class="vx-card" id="gauges">
+        <h2 class="vx-h">Market gauges: <span data-draw="gaugecount">—</span></h2>
+        <p class="vx-note">Each gauge is a yes-or-no reading of one chart on the Market tab. It describes the market at the last close; it does not predict the next move.</p>
+        <div class="vx-scroll">
+          <table class="vx-table" data-source="gauges" data-row-key="id">
+            <thead>
+              <tr>
+                <th class="vx-l" data-field="gauge">Gauge</th>
+                <th class="vx-t" data-field="reading">Reading</th>
+                <th class="vx-t" data-field="state">State</th>
+              </tr>
+            </thead>
+            <tbody data-draw="gauges"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="vx-card" id="mine">
+        <h2 class="vx-h">Your positions against your sell rules</h2>
+        <p class="vx-note">Keep means none of your rules is hit. Review means at least one is: a prompt to look at the position, not an instruction to sell. The rules and their thresholds are yours to set under My positions.</p>
+        <p class="tb-empty" data-when="nopos" hidden>No positions are saved in this browser yet. Add them under <a href="#positions" data-go="positions">My positions</a>.</p>
+        <div data-when="haspos" hidden>
+          <div class="vx-stats tb-stats-tight">
+            <div>
+              <p class="vx-label">Worth now</p>
+              <p class="vx-value"><span data-draw="v" data-source="portfolio" data-field="value" data-row="0" data-fmt="eur0">—</span></p>
+              <p class="vx-sub">Paid in: <b data-draw="v" data-source="portfolio" data-field="invested" data-row="0" data-fmt="eur0">—</b></p>
+            </div>
+            <div>
+              <p class="vx-label">Since purchase</p>
+              <p class="vx-value"><span data-draw="v" data-source="portfolio" data-field="pl_pct" data-row="0" data-fmt="sp1" data-tone="updown">—</span></p>
+              <p class="vx-sub"><b data-draw="v" data-source="portfolio" data-field="pl" data-row="0" data-fmt="seur0">—</b></p>
+            </div>
+            <div>
+              <p class="vx-label">To review</p>
+              <p class="vx-value"><span data-draw="v" data-source="portfolio" data-field="review" data-row="0" data-fmt="n0">—</span></p>
+              <p class="vx-sub">of <b data-draw="v" data-source="portfolio" data-field="count" data-row="0" data-fmt="n0">—</b> positions</p>
+            </div>
+          </div>
+          <div class="vx-scroll">
+            <table class="vx-table" data-source="holdings" data-row-key="id">
+              <thead>
+                <tr>
+                  <th class="vx-l" data-field="name">Position</th>
+                  <th data-field="value">Worth now</th>
+                  <th data-field="pl_pct">Since purchase</th>
+                  <th class="vx-t" data-field="status">Check</th>
+                </tr>
+              </thead>
+              <tbody data-draw="minetable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="vx-card" id="indices">
+      <h2 class="vx-h">Index trends</h2>
+      <p class="vx-note">The markets behind most of what a euro investor buys. Trend: the last close against the average of the last <span data-draw="k" data-k="avgDays">—</span> closes.</p>
+      <div class="vx-scroll dash-skeleton">
+        <table class="vx-table" data-source="indices" data-row-key="s">
+          <thead>
+            <tr>
+              <th class="vx-l" data-field="n">Market</th>
+              <th data-field="last">Last close</th>
+              <th data-field="d1">1 day</th>
+              <th data-field="m12">12 months</th>
+              <th data-field="gap200">Against its <span data-draw="k" data-k="avgDays">—</span>-day average</th>
+              <th data-field="from_high">From its 52-week high</th>
+              <th data-field="spark">Past year</th>
+            </tr>
+          </thead>
+          <tbody data-draw="indices"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== Market ===================== -->
+  <div class="tb-panel" role="tabpanel" id="panel-market" data-panel="market" aria-labelledby="tab-market" hidden>
+    <div class="vx-filters" id="filters">
+      <div class="vx-seg">
+        <span class="vx-seg-label">Charts show</span>
+        <div class="vx-seg-btns" role="group" aria-label="Chart range">
+          <button type="button" data-range="6m" aria-pressed="false">6M</button>
+          <button type="button" data-range="1y" aria-pressed="false">1Y</button>
+          <button type="button" data-range="5y" aria-pressed="false">5Y</button>
+          <button type="button" data-range="10y" aria-pressed="false">10Y</button>
+          <button type="button" data-range="all" aria-pressed="false">All</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="vx-card" id="vix-chart">
+      <h2 class="vx-h">VIX, daily close</h2>
+      <p class="vx-legend"><span><i class="vx-key vx-key-a"></i>VIX close</span><span><i class="vx-key vx-key-band"></i>Fear episode: from a close at or above <span data-draw="k" data-k="enter">—</span> until the VIX is back under <span data-draw="k" data-k="exit">—</span></span></p>
+      <div class="vx-chart dash-skeleton" data-draw="vixchart" data-source="days" tabindex="0"></div>
+    </section>
+
+    <section class="vx-card" id="spx-chart">
+      <h2 class="vx-h">S&amp;P 500 and its <span data-draw="k" data-k="avgDays">—</span>-day average</h2>
+      <p class="vx-legend"><span><i class="vx-key vx-key-b"></i>S&amp;P 500 close</span><span><i class="vx-key"></i><span data-draw="k" data-k="avgDays">—</span>-day average</span><span><i class="vx-key vx-key-band"></i>Fear episode</span></p>
+      <div class="vx-chart dash-skeleton" data-draw="spxchart" data-source="days" tabindex="0"></div>
+    </section>
+
+    <div class="tb-grid">
+      <section class="vx-card" id="m-drawdown">
+        <h2 class="vx-h">S&amp;P 500: distance from its record close</h2>
+        <p class="vx-note">How deep the current fall is. A fall of <span data-draw="g" data-g="correction">—</span>% is commonly called a correction, <span data-draw="g" data-g="bear">—</span>% a bear market.</p>
+        <p class="tb-latest" data-draw="minilast" data-chart="drawdown"></p>
+        <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="drawdown" tabindex="0"></div>
+      </section>
+      <section class="vx-card" id="m-term">
+        <h2 class="vx-h">VIX against the 3-month VIX</h2>
+        <p class="vx-note">The VIX divided by Cboe's 3-month version of it. Under 1, traders expect more turbulence later than now, which is the usual state. At 1 or above, the fear is about right now.</p>
+        <p class="tb-latest" data-draw="minilast" data-chart="term"></p>
+        <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="term" tabindex="0"></div>
+      </section>
+      <section class="vx-card" id="m-breadth">
+        <h2 class="vx-h">S&amp;P 500 stocks above their own <span data-draw="k" data-k="avgDays">—</span>-day average</h2>
+        <p class="vx-note">How many members share the trend. An index can hold up on a few large companies while most stocks are already falling. This history builds up from the first daily update.</p>
+        <p class="tb-latest" data-draw="minilast" data-chart="breadth"></p>
+        <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="breadth" tabindex="0"></div>
+      </section>
+      <section class="vx-card" id="m-stress">
+        <h2 class="vx-h">Financial stress index</h2>
+        <p class="vx-note">The St. Louis Fed's weekly index of 18 interest rates, yield spreads and volatility measures. Zero is the long-run average; above zero, funding and credit markets are more strained than usual.</p>
+        <p class="tb-latest" data-draw="minilast" data-chart="stress"></p>
+        <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="stress" tabindex="0"></div>
+      </section>
+      <section class="vx-card" id="m-eurusd">
+        <h2 class="vx-h">US dollars per euro</h2>
+        <p class="vx-note">ECB reference rate. When this line rises, the euro buys more dollars and US holdings are worth less in euro, whatever their dollar price did.</p>
+        <p class="tb-latest" data-draw="minilast" data-chart="eurusd"></p>
+        <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="eurusd" tabindex="0"></div>
+      </section>
+      <section class="vx-card" id="m-y10">
+        <h2 class="vx-h">US 10-year Treasury yield</h2>
+        <p class="vx-note">What lending to the US government for ten years pays, in % a year. Rising yields make future company profits worth less today and weigh most on expensive growth stocks.</p>
+        <p class="tb-latest" data-draw="minilast" data-chart="y10"></p>
+        <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="y10" tabindex="0"></div>
+      </section>
+    </div>
+
+    <section class="vx-card" id="changes">
+      <h2 class="vx-h">Latest regime changes</h2>
+      <p class="vx-note">Sessions on which the VIX closed in a different zone from the session before, or the S&amp;P 500 crossed its <span data-draw="k" data-k="avgDays">—</span>-day average. Newest first.</p>
+      <div class="vx-scroll dash-skeleton">
+        <table class="vx-table" data-source="changes" data-row-key="id">
+          <thead>
+            <tr>
+              <th class="vx-l" data-field="date">Session</th>
+              <th class="vx-t" data-field="change">What changed</th>
+              <th class="vx-t" data-field="from">From</th>
+              <th class="vx-t" data-field="to">To</th>
+              <th data-field="vix">VIX close</th>
+              <th data-field="spx">S&amp;P 500 close</th>
+            </tr>
+          </thead>
+          <tbody data-draw="changes"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== My positions ===================== -->
+  <div class="tb-panel" role="tabpanel" id="panel-positions" data-panel="positions" aria-labelledby="tab-positions" hidden>
+
+    <section class="vx-card" id="pos-add">
+      <h2 class="vx-h" id="pos-form-title">Add a position</h2>
+      <p class="vx-note">One entry per purchase. Enter what you paid in euro and the price per share in euro, as your broker shows them; the number of shares follows from the two. Everything you enter stays in this browser.</p>
+      <form class="tb-form" id="pos-form" autocomplete="off" novalidate>
+        <label class="tb-field tb-wide"><span>Stock or ETF</span>
+          <input name="name" list="tb-names" required placeholder="Ticker or name, for example AAPL or Siemens">
+        </label>
+        <label class="tb-field"><span>Amount invested, €</span>
+          <input name="invested" inputmode="decimal" required placeholder="1500">
+        </label>
+        <label class="tb-field"><span>Purchase price per share, €</span>
+          <input name="price" inputmode="decimal" required placeholder="182.40">
+        </label>
+        <label class="tb-field"><span>Purchase date <i>optional</i></span>
+          <input name="date" type="date">
+        </label>
+        <label class="tb-field"><span>Price now, € <i>only for names without a price feed</i></span>
+          <input name="manual" inputmode="decimal" placeholder="leave empty to use the feed">
+        </label>
+        <label class="tb-field tb-wide"><span>Note <i>optional</i></span>
+          <input name="note" maxlength="120" placeholder="Why you bought it, or where it is held">
+        </label>
+        <p class="tb-reads" data-role="reads" aria-live="polite"></p>
+        <div class="tb-actions">
+          <button type="submit" class="tb-btn tb-primary" data-role="submit">Add position</button>
+          <button type="button" class="tb-btn" data-role="cancel" hidden>Cancel</button>
+        </div>
+        <p class="tb-formmsg" data-role="msg" role="status" aria-live="polite"></p>
+      </form>
+      <datalist id="tb-names"></datalist>
+    </section>
+
+    <section class="vx-card" id="pos-list">
+      <h2 class="vx-h">Your positions</h2>
+      <p class="vx-note">Price now: the last close on the home exchange, turned into euro at the ECB reference rate, so it sits close to your broker's quote without matching it to the cent. Trend figures are in the share's own currency.</p>
+      <p class="tb-empty" data-when="nopos" hidden>Nothing here yet. Add your first position above.</p>
+      <div data-when="haspos" hidden>
+        <div class="vx-scroll">
+          <table class="vx-table" data-source="holdings" data-row-key="id">
+            <thead>
+              <tr>
+                <th class="vx-l" data-field="name">Position</th>
+                <th data-field="invested">Invested</th>
+                <th data-field="price">Bought at</th>
+                <th data-field="now">Price now</th>
+                <th data-field="value">Worth now</th>
+                <th data-field="pl">Since purchase</th>
+                <th data-field="gap200">Against its <span data-draw="k" data-k="avgDays">—</span>-day average</th>
+                <th data-field="from_high">From its 52-week high</th>
+                <th data-field="weight">Share of total</th>
+                <th class="vx-t" data-field="status">Check</th>
+                <th class="vx-t"><span class="tb-vh">Change</span></th>
+              </tr>
+            </thead>
+            <tbody data-draw="postable"></tbody>
+          </table>
+        </div>
+        <div class="tb-grid tb-grid-top">
+          <div>
+            <h3 class="vx-h3">Where the money is</h3>
+            <p class="vx-note">Share of what all positions are worth now, largest first.</p>
+            <div class="tb-bars" data-draw="posbars" data-kind="weight"></div>
+          </div>
+          <div>
+            <h3 class="vx-h3">Gain or loss since purchase</h3>
+            <p class="vx-note">Change against your purchase price, in euro terms.</p>
+            <div class="tb-bars" data-draw="posbars" data-kind="pl"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vx-card" id="pos-rules">
+      <h2 class="vx-h">Your sell rules</h2>
+      <p class="vx-note">Each rule that is switched on is checked against every position after the daily update. The starting values are common rules of thumb, not recommendations: set them to the plan you would want to follow on a bad day.</p>
+      <form class="tb-rules" id="rules-form" autocomplete="off">
+        <label class="tb-rule"><input type="checkbox" name="loss_on"><span>Loss line: down from the purchase price by <input class="tb-num" name="loss" inputmode="decimal" aria-label="Loss line in percent">% or more</span></label>
+        <label class="tb-rule"><input type="checkbox" name="trend_on"><span>Trend: closed below its own <span data-draw="k" data-k="avgDays">—</span>-day average</span></label>
+        <label class="tb-rule"><input type="checkbox" name="high_on"><span>Fall from the top: below its 52-week high by <input class="tb-num" name="high" inputmode="decimal" aria-label="Fall from the 52-week high in percent">% or more</span></label>
+        <label class="tb-rule"><input type="checkbox" name="gain_on"><span>Gain line: up from the purchase price by <input class="tb-num" name="gain" inputmode="decimal" aria-label="Gain line in percent">% or more</span></label>
+        <label class="tb-rule"><input type="checkbox" name="weight_on"><span>Size: more than <input class="tb-num" name="weight" inputmode="decimal" aria-label="Largest share of the total in percent">% of all positions together, checked once <span data-draw="pk" data-pk="weightFrom">—</span> or more are saved</span></label>
+        <div class="tb-actions"><button type="button" class="tb-btn" data-role="rules-reset">Back to the starting values</button></div>
+      </form>
+    </section>
+
+    <section class="vx-card" id="pos-store">
+      <h2 class="vx-h">Where your entries are kept</h2>
+      <p class="vx-text">Positions, sell rules, the watchlist and hidden names are saved in this browser on this device only. They are not sent to GitHub or anywhere else, and nobody else who opens this page sees them. Clearing the browser's site data deletes them, so keep a backup file; the same file moves everything to another browser or your phone.</p>
+      <p class="tb-saved" data-draw="saved"></p>
+      <div class="tb-actions">
+        <button type="button" class="tb-btn" data-role="export">Save a backup file</button>
+        <button type="button" class="tb-btn" data-role="import">Load a backup file</button>
+        <input type="file" accept="application/json,.json" data-role="import-file" hidden>
+        <button type="button" class="tb-btn tb-danger" data-role="wipe">Delete everything saved here</button>
+      </div>
+      <p class="tb-formmsg" data-role="store-msg" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <!-- ===================== Ideas ===================== -->
+  <div class="tb-panel" role="tabpanel" id="panel-ideas" data-panel="ideas" aria-labelledby="tab-ideas" hidden>
+
+    <section class="vx-card" id="screen">
+      <h2 class="vx-h">Screen: names that fit a rule today</h2>
+      <p class="vx-note">A screen is a filter on price history. It finds names that behave a certain way; it knows nothing about a company's business, its valuation or the news. Treat a hit as a name worth reading up on, not as a recommendation.</p>
+      <div class="vx-filters tb-filters">
+        <label class="vx-seg"><span class="vx-seg-label">Rule</span>
+          <select class="dash-select" data-param="rule" id="rule-pick"></select>
+        </label>
+        <label class="vx-seg"><span class="vx-seg-label">Market</span>
+          <select class="dash-select" data-param="group" id="group-pick">
+            <option value="all">Everything</option>
+            <option value="US">US stocks</option>
+            <option value="EU">European stocks</option>
+            <option value="ETF">ETFs</option>
+          </select>
+        </label>
+      </div>
+      <div class="tb-rulebox" data-draw="ruleinfo"></div>
+      <p class="vx-note" data-draw="screencount"></p>
+      <div class="vx-scroll dash-skeleton">
+        <table class="vx-table" data-source="screen" data-row-key="s">
+          <thead>
+            <tr>
+              <th class="vx-l" data-field="n">Name</th>
+              <th data-field="last">Last close</th>
+              <th data-field="m12">12 months</th>
+              <th data-field="m6">6 months</th>
+              <th data-field="gap200">Against its <span data-draw="k" data-k="avgDays">—</span>-day average</th>
+              <th data-field="from_high">From its 52-week high</th>
+              <th data-field="vol">Swings a year</th>
+              <th data-field="mdd">Deepest fall, past year</th>
+              <th data-field="spark">Past year</th>
+              <th class="vx-t"><span class="tb-vh">Watch or hide</span></th>
+            </tr>
+          </thead>
+          <tbody data-draw="screen"></tbody>
+        </table>
+      </div>
+      <div class="tb-actions"><button type="button" class="tb-btn" data-role="more" hidden>Show more</button></div>
+      <p class="vx-note">Swings a year: how far the price typically moves around its path over a year, worked out from daily changes (annualised volatility). Deepest fall: the largest drop from a high to a later low within the past year. Prices are in the share's own currency.</p>
+    </section>
+
+    <section class="vx-card" id="watch">
+      <h2 class="vx-h">Your watchlist</h2>
+      <p class="vx-note">Names you marked with Watch, with the rules each one passes today.</p>
+      <p class="tb-empty" data-when="nowatch" hidden>Nothing on the watchlist yet. Use Watch on any name in the screen.</p>
+      <div class="vx-scroll" data-when="haswatch" hidden>
+        <table class="vx-table" data-source="watchlist" data-row-key="s">
+          <thead>
+            <tr>
+              <th class="vx-l" data-field="n">Name</th>
+              <th data-field="last">Last close</th>
+              <th data-field="m12">12 months</th>
+              <th data-field="gap200">Against its <span data-draw="k" data-k="avgDays">—</span>-day average</th>
+              <th data-field="from_high">From its 52-week high</th>
+              <th class="vx-t" data-field="passes">Passes today</th>
+              <th class="vx-t"><span class="tb-vh">Remove</span></th>
+            </tr>
+          </thead>
+          <tbody data-draw="watchlist"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="vx-details" id="hidden-names">
+      <summary>Hidden names (<span data-draw="hiddencount">0</span>)</summary>
+      <p>Names you hid never appear in the screen, for example shares you are not allowed to trade or do not want to own.</p>
+      <div class="tb-chips" data-draw="hiddenlist"></div>
+    </details>
+  </div>
+
+  <!-- ===================== VIX history ===================== -->
+  <div class="tb-panel" role="tabpanel" id="panel-evidence" data-panel="evidence" aria-labelledby="tab-evidence" hidden>
+    <div class="vx-filters">
+      <div class="vx-seg">
+        <span class="vx-seg-label">Look ahead</span>
+        <div class="vx-seg-btns" role="group" aria-label="Look-ahead period">
+          <button type="button" data-horizon="3m" aria-pressed="false">3 months</button>
+          <button type="button" data-horizon="6m" aria-pressed="false">6 months</button>
+          <button type="button" data-horizon="12m" aria-pressed="false">12 months</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="vx-card" id="regime-map">
+      <h2 class="vx-h">What followed each regime</h2>
+      <p class="vx-note">S&amp;P 500 change over the next <span data-draw="hl">—</span>, from the close after each day. The bar is the share of days that ended higher; its tick marks that share for all days. Grey figures rest on fewer than <span data-draw="k" data-k="few">—</span> days.</p>
+      <div class="vx-scroll dash-skeleton">
+        <table class="vx-table" data-source="regimes" data-row-key="zone">
+          <thead>
+            <tr>
+              <th class="vx-l" rowspan="2" data-field="zone">VIX zone</th>
+              <th class="vx-group" colspan="3">Whatever the trend</th>
+              <th class="vx-group" colspan="3">S&amp;P 500 at or above its average</th>
+              <th class="vx-group" colspan="3">S&amp;P 500 below its average</th>
+            </tr>
+            <tr>
+              <th class="vx-edge" data-field="any_higher">Ended higher</th>
+              <th data-field="any_avg">Average</th>
+              <th data-field="any_days">Days</th>
+              <th class="vx-edge" data-field="above_higher">Ended higher</th>
+              <th data-field="above_avg">Average</th>
+              <th data-field="above_days">Days</th>
+              <th class="vx-edge" data-field="below_higher">Ended higher</th>
+              <th data-field="below_avg">Average</th>
+              <th data-field="below_days">Days</th>
+            </tr>
+          </thead>
+          <tbody data-draw="regimes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="vx-card" id="fear">
+      <h2 class="vx-h">Fear episodes: what followed the first close at each level</h2>
+      <p class="vx-text vx-ep-on" hidden>An episode has been running since <b data-draw="v" data-source="now" data-field="ep_start" data-row="0" data-fmt="date">—</b>, when the VIX closed at <b data-draw="v" data-source="now" data-field="ep_start_vix" data-row="0" data-fmt="n2">—</b>. Its highest close so far is <b data-draw="v" data-source="now" data-field="ep_peak" data-row="0" data-fmt="n2">—</b>, on <b data-draw="v" data-source="now" data-field="ep_peak_date" data-row="0" data-fmt="date">—</b>. <span class="vx-ep-entry" hidden>From the close after the signal (<b data-draw="v" data-source="now" data-field="ep_entry" data-row="0" data-fmt="n2">—</b> on <b data-draw="v" data-source="now" data-field="ep_entry_date" data-row="0" data-fmt="date">—</b>) the S&amp;P 500 has moved <b data-draw="v" data-source="now" data-field="ep_since" data-row="0" data-fmt="sp1">—</b>. </span>The episode ends when the VIX closes under <span data-draw="k" data-k="exit">—</span>.</p>
+      <p class="vx-text vx-ep-off" hidden>No episode is running. The last one began on <b data-draw="v" data-source="now" data-field="last_start" data-row="0" data-fmt="date">—</b> and ended on <b data-draw="v" data-source="now" data-field="last_end" data-row="0" data-fmt="date">—</b>, after <b data-draw="v" data-source="now" data-field="last_sessions" data-row="0" data-fmt="n0">—</b> sessions and a highest close of <b data-draw="v" data-source="now" data-field="last_peak" data-row="0" data-fmt="n2">—</b>.</p>
+      <p class="vx-note">One entry per episode, at the close after the VIX first closed at or above the level; an episode ends when the VIX is back under <span data-draw="k" data-k="exit">—</span>. Change measured <span data-draw="hl">—</span> later; the tick marks the share for any day. Further drop: the lowest close in the following year against the entry.</p>
+      <div class="vx-scroll dash-skeleton">
+        <table class="vx-table" data-source="triggers" data-row-key="trigger">
+          <thead>
+            <tr>
+              <th class="vx-l" data-field="trigger">Trigger</th>
+              <th data-field="times">Times</th>
+              <th data-field="higher">Ended higher</th>
+              <th data-field="avg">Average</th>
+              <th data-field="typical_drop">Typical further drop</th>
+              <th data-field="deepest_drop">Deepest further drop</th>
+              <th data-field="last">Last time</th>
+              <th data-field="this_episode">This episode</th>
+            </tr>
+          </thead>
+          <tbody data-draw="triggers"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="vx-card" id="rules">
+      <h2 class="vx-h">Timing rules against buy and hold</h2>
+      <p class="vx-note">S&amp;P 500 index from <span class="dash-skeleton" data-draw="v" data-source="now" data-field="first_date" data-row="0" data-fmt="date">—</span> to <span class="dash-skeleton" data-draw="v" data-source="now" data-field="date" data-row="0" data-fmt="date">—</span>, without dividends, costs or taxes. Each rule reads the close and trades at the next close. Cash earns nothing, or <span data-draw="k" data-k="cash">—</span>% a year in the second return column.</p>
+      <div class="vx-scroll dash-skeleton">
+        <table class="vx-table" data-source="rules" data-row-key="rule">
+          <thead>
+            <tr>
+              <th class="vx-l vx-wide" data-field="rule">Rule</th>
+              <th data-field="invested">Time in the market</th>
+              <th data-field="worth">1 became</th>
+              <th data-field="yearly">A year</th>
+              <th data-field="yearly_cash">A year, cash at <span data-draw="k" data-k="cash">—</span>%</th>
+              <th data-field="deepest">Deepest loss</th>
+              <th data-field="switches">Switches</th>
+            </tr>
+          </thead>
+          <tbody data-draw="rules"></tbody>
+        </table>
+      </div>
+      <h3 class="vx-h3" id="saver">Saving up for a spike against investing every month</h3>
+      <p class="vx-note">One unit paid in on the first session of every month. A waiting plan keeps the cash until the VIX closes at or above its level, invests all of it at the next close, and then invests monthly until the VIX is back under <span data-draw="k" data-k="exit">—</span>.</p>
+      <div class="vx-scroll dash-skeleton">
+        <table class="vx-table" data-source="saver" data-row-key="plan">
+          <thead>
+            <tr>
+              <th class="vx-l" data-field="plan">Plan</th>
+              <th data-field="worth">Worth per unit paid in</th>
+              <th data-field="vs_monthly">Against monthly</th>
+              <th data-field="worth_cash">Worth, cash at <span data-draw="k" data-k="cash">—</span>%</th>
+              <th data-field="vs_monthly_cash">Against monthly</th>
+            </tr>
+          </thead>
+          <tbody data-draw="saver"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="vx-card" id="episodes">
+      <h2 class="vx-h">Every fear episode since <span class="dash-skeleton" data-draw="v" data-source="now" data-field="first_date" data-row="0" data-fmt="year">—</span></h2>
+      <p class="vx-note">S&amp;P 500 changes run from the close after the VIX first closed at or above <span data-draw="k" data-k="enter">—</span>. Further drop: the lowest close in the following year against that entry. All-clear: the first VIX close under <span data-draw="k" data-k="exit">—</span>.</p>
+      <div class="vx-scroll vx-tall dash-skeleton">
+        <table class="vx-table" data-source="episodes" data-row-key="start">
+          <thead>
+            <tr>
+              <th class="vx-l" data-field="start">Started</th>
+              <th data-field="peak">Highest VIX close</th>
+              <th data-field="sessions">Sessions</th>
+              <th data-field="side">Index vs its average</th>
+              <th data-field="fall_so_far">Off its record by then</th>
+              <th data-field="drop">Further drop</th>
+              <th data-field="m6">6 months later</th>
+              <th data-field="m12">12 months later</th>
+              <th data-field="to_clear">At the all-clear</th>
+            </tr>
+          </thead>
+          <tbody data-draw="episodes"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== Notes ===================== -->
+  <details class="vx-details" id="notes">
+    <summary>How the figures are worked out, and what they leave out</summary>
+    <ul>
+      <li>The VIX is Cboe's index of the volatility that S&amp;P 500 option prices imply for the next 30 days. It measures how much movement the market expects, not its direction.</li>
+      <li>Zones: Calm under <span data-draw="k" data-k="edge0">—</span>, Normal up to <span data-draw="k" data-k="edge1">—</span>, Elevated up to <span data-draw="k" data-k="edge2">—</span>, Fear up to <span data-draw="k" data-k="edge3">—</span>, Panic from there. These edges are round numbers chosen for this page, not an official scale.</li>
+      <li>Trend: a close against the average of the last <span data-draw="k" data-k="avgDays">—</span> closes, for the S&amp;P 500 and for every single name.</li>
+      <li>Every look-ahead figure starts at the close after the day in question, because a close can only be acted on afterwards. Changes are index changes: dividends would add to every figure, costs and taxes would take away.</li>
+      <li>Neighbouring days share most of their look-ahead window, so thousands of days are far fewer separate cases. The episode counts in the tables are the honest sample sizes.</li>
+      <li>Stock and ETF figures use closing prices adjusted for share splits but not for dividends. The screen covers the S&amp;P 500 members, about 200 large European companies and a list of ETFs that trade in euro on Xetra; the lists are in the repository's config folder.</li>
+      <li>Sell rules and screens are mechanical checks on prices. They cannot see your tax position, your other assets or why you bought something.</li>
+      <li>The past record of a regime or a rule is not a forecast, and nothing on this page is investment advice.</li>
+    </ul>
+  </details>
+
+  <details class="vx-details" id="sources">
+    <summary>Where the data comes from, and how fresh it is</summary>
+    <p>A job in the GitHub repository fetches new closes every morning from Tuesday to Saturday, after the US market has closed. VIX and 3-month VIX: Cboe. S&amp;P 500, financial stress index and Treasury yield: FRED, Federal Reserve Bank of St. Louis. Exchange rates: European Central Bank. Stock, ETF and index prices: Yahoo Finance. Company list: Wikipedia by way of the datasets/s-and-p-500-companies project (CC BY-SA 4.0). The data belongs to its providers and is shown here for personal use.</p>
+    <div class="vx-scroll">
+      <table class="vx-table" data-source="meta" data-row-key="id">
+        <thead>
+          <tr>
+            <th class="vx-l" data-field="label">Source</th>
+            <th class="vx-t" data-field="ok">Last update</th>
+            <th data-field="last">Data up to</th>
+            <th class="vx-t" data-field="note">Detail</th>
+          </tr>
+        </thead>
+        <tbody data-draw="sources"></tbody>
+      </table>
+    </div>
+  </details>
+
+</div>
+</div>
+
+<script src="assets/d3.min.js"></script>
+<script src="assets/runtime.js"></script>
+<script type="module" src="assets/calc.js"></script>
+<script type="module" src="assets/draw.js"></script>
+<script type="module" src="assets/store.js"></script>
+<script type="module" src="assets/app.js"></script>
+<script type="module" src="assets/market.js"></script>
+<script type="module" src="assets/positions.js"></script>
+<script type="module" src="assets/screen.js"></script>
+</body>
+</html>
