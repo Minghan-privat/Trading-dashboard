@@ -144,7 +144,7 @@
       <section class="vx-card" id="mine">
         <h2 class="vx-h">Your positions against your sell rules</h2>
         <p class="vx-note">Keep means none of your rules is hit. Review means at least one is: a prompt to look at the position, not an instruction to sell. The rules and their thresholds are yours to set under My positions.</p>
-        <p class="tb-empty" data-when="nopos" hidden>No positions are saved in this browser yet. Add them under <a href="#positions" data-go="positions">My positions</a>.</p>
+        <p class="tb-empty" data-when="nopos" hidden>No positions are saved in this browser yet. Add them under <a href="#positions" data-go="positions">My positions</a>, or load a file there that you saved elsewhere.</p>
         <div data-when="haspos" hidden>
           <div class="vx-stats tb-stats-tight">
             <div>
@@ -633,7 +633,14 @@
     <section class="vx-card" id="pos-list">
       <h2 class="vx-h">Your positions</h2>
       <p class="vx-note">Price now: the last close on the home exchange, turned into euro at the ECB reference rate, so it sits close to your broker's quote without matching it to the cent. Trend figures are in the share's own currency.</p>
-      <p class="tb-empty" data-when="nopos" hidden>Nothing here yet. Add your first position above.</p>
+      <div class="tb-filebar">
+        <button type="button" class="tb-btn" data-role="export">Save positions to a file</button>
+        <button type="button" class="tb-btn" data-role="import">Load positions from a file</button>
+        <input type="file" accept="application/json,.json" data-role="import-file" hidden>
+        <span class="tb-filestate" data-draw="filestate"></span>
+      </div>
+      <p class="tb-formmsg" data-role="file-msg" role="status" aria-live="polite"></p>
+      <p class="tb-empty" data-when="nopos" hidden>Nothing here yet. Add your first position above, or load a file you saved in another browser or on another device.</p>
       <div data-when="haspos" hidden>
         <div class="vx-scroll">
           <table class="vx-table" data-source="holdings" data-row-key="id">
@@ -687,12 +694,10 @@
 
     <section class="vx-card" id="pos-store">
       <h2 class="vx-h">Where your entries are kept</h2>
-      <p class="vx-text">Positions, sell rules, the watchlist and hidden names are saved in this browser on this device only. They are not sent to GitHub or anywhere else, and nobody else who opens this page sees them. Clearing the browser's site data deletes them, so keep a backup file; the same file moves everything to another browser or your phone.</p>
+      <p class="vx-text">Positions, sell rules, the watchlist and hidden names are saved in this browser on this device only. They are not sent to GitHub or anywhere else, and nobody else who opens this page sees them. Clearing the browser's site data deletes them, and Safari can do so by itself after a week without a visit.</p>
+      <p class="vx-text">To keep a copy or to use them somewhere else, press <b>Save positions to a file</b> above the list. Open this page in the other browser or on the other device, press <b>Load positions from a file</b> and pick that file; dropping the file onto the list works too. The file is not updated by itself, so save a new one after you change something.</p>
       <p class="tb-saved" data-draw="saved"></p>
       <div class="tb-actions">
-        <button type="button" class="tb-btn" data-role="export">Save a backup file</button>
-        <button type="button" class="tb-btn" data-role="import">Load a backup file</button>
-        <input type="file" accept="application/json,.json" data-role="import-file" hidden>
         <button type="button" class="tb-btn tb-danger" data-role="wipe">Delete everything saved here</button>
       </div>
       <p class="tb-formmsg" data-role="store-msg" role="status" aria-live="polite"></p>

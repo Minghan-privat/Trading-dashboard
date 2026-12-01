@@ -22,7 +22,8 @@ Nothing on the page is investment advice. Sell rules and screens are mechanical 
 
 Positions, sell rules, the watchlist and hidden names are stored in your browser (`localStorage`) on
 the device you use. They are never written to this repository and nobody else who opens the page can
-see them. Use **My positions → Save a backup file** to keep a copy or to move them to another device.
+see them. Use **My positions → Save positions to a file** to keep a copy, and **Load positions from a
+file** to bring them into another browser or onto another device.
 
 ## How the data gets here
 

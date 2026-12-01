@@ -73,6 +73,7 @@
   cursor: pointer;
 }
 .tb-btn:hover { border-color: var(--color-fg-muted); }
+.tb-btn:disabled { opacity: 0.45; cursor: default; border-color: var(--color-border-line); }
 .tb-btn:focus-visible, .tb-link:focus-visible { outline: 2px solid var(--vx-c0); outline-offset: 2px; }
 .tb-primary { background: var(--color-fg); border-color: var(--color-fg); color: var(--color-bg); }
 .tb-danger { color: var(--color-bad); }
@@ -109,6 +110,10 @@
 .tb-rule input[type='checkbox'] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--color-fg); transform: translateY(2px); }
 .tb-num { width: 4.6em; margin: 0 4px; padding: 3px 6px; text-align: right; font-variant-numeric: tabular-nums; }
 .tb-saved { margin: var(--cds-gap-sm) 0 0; font-size: var(--vx-cap); color: var(--color-fg-muted); }
+.tb-filebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-md); margin-top: var(--cds-gap-md); }
+.tb-filestate { font-size: var(--vx-cap); color: var(--color-fg-muted); }
+.tb-filestate-open { color: var(--color-warn); font-weight: var(--vx-med); }
+.tb-filebar + .tb-formmsg:empty { display: none; }
 .tb-warnbox { padding: var(--cds-pad-sm) var(--cds-pad-md); border: 1px solid var(--color-warn); border-radius: var(--cds-radius); color: var(--color-fg); }
 .tb-filters { margin-top: var(--cds-gap-md); }
 

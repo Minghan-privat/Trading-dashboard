@@ -46,6 +46,7 @@ const cleanState = (raw) => ({
   hidden: cleanList(raw && raw.hidden),
   rules: cleanRules(raw && raw.rules),
   changed: raw && typeof raw.changed === 'string' ? raw.changed : null,
+  filed: raw && typeof raw.filed === 'string' ? raw.filed : null /* when this browser's content last matched a file */,
 });
 
 let working = true; /* false when the browser refuses to store anything, for example in some private windows */
@@ -57,8 +58,7 @@ const read = () => {
   }
 };
 let state = read();
-const save = () => {
-  state.changed = new Date().toISOString();
+const persist = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
     working = true;
@@ -67,6 +67,12 @@ const save = () => {
   }
   dash.changed();
 };
+const save = () => {
+  state.changed = new Date().toISOString();
+  persist();
+};
+/* nothing a file would need to carry: no positions, no lists, and the sell rules as they started */
+const isEmpty = () => !state.positions.length && !state.watch.length && !state.hidden.length && JSON.stringify(state.rules) === JSON.stringify(VX.RULES);
 try {
   localStorage.setItem(KEY + '/probe', '1');
   localStorage.removeItem(KEY + '/probe');
@@ -118,21 +124,42 @@ VX.store = {
     state.rules = { ...VX.RULES };
     save();
   },
-  info: () => ({ working, changed: state.changed, positions: state.positions.length, watch: state.watch.length, hidden: state.hidden.length }),
-  exportText: () => JSON.stringify({ app: 'trading-dashboard', saved: new Date().toISOString(), ...state }, null, 2),
-  /* replaces what is stored with the content of a backup file; throws a readable message when the file is not one */
-  importText: (source) => {
+  info: () => ({
+    working,
+    changed: state.changed,
+    filed: state.filed,
+    empty: isEmpty(),
+    /* true when a file saved now would differ from the last one, or none was ever saved */
+    unfiled: !isEmpty() && (!state.filed || (!!state.changed && state.changed > state.filed)),
+    positions: state.positions.length,
+    watch: state.watch.length,
+    hidden: state.hidden.length,
+  }),
+  /* the file: positions, sell rules, watchlist and hidden names, readable in any text editor */
+  exportText: () => JSON.stringify({ app: 'trading-dashboard', saved: new Date().toISOString(), v: state.v, positions: state.positions, rules: state.rules, watch: state.watch, hidden: state.hidden }, null, 2),
+  /* call after the file has been handed to the browser: from now on this browser and the file hold the same */
+  markFiled: () => {
+    state.filed = new Date().toISOString();
+    if (state.changed && state.changed > state.filed) state.filed = state.changed;
+    persist();
+  },
+  /* Replaces what is stored with the content of a file saved from this dashboard. Throws a readable message
+     when the file is not one. `agree` is asked first, with the number of positions in the file. */
+  importText: (source, agree) => {
     let raw;
     try {
       raw = JSON.parse(source);
     } catch (error) {
-      throw new Error('That file is not a backup from this dashboard: it could not be read as JSON.');
+      throw new Error('That is not a file saved from this dashboard: it could not be read.');
     }
-    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.positions)) throw new Error('That file is not a backup from this dashboard: it has no list of positions.');
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.positions)) throw new Error('That is not a file saved from this dashboard: it has no list of positions.');
     const next = cleanState(raw);
     const dropped = raw.positions.length - next.positions.length;
+    if (agree && !agree(next.positions.length)) return null;
     state = next;
-    save();
+    state.changed = new Date().toISOString();
+    state.filed = state.changed;
+    persist();
     return { positions: next.positions.length, dropped };
   },
   wipe: () => {

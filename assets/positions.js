@@ -248,7 +248,7 @@ dash.draw('saved', (el) => {
   const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   if (!info.working) {
     el.className = 'tb-saved tb-warnbox';
-    el.textContent = 'This browser is not keeping data, which happens in some private windows. Your entries last only until this tab is closed, so save a backup file before you leave.';
+    el.textContent = 'This browser is not keeping data, which happens in some private windows. Your entries last only until this tab is closed, so save your positions to a file before you leave.';
     return;
   }
   el.className = 'tb-saved';
@@ -399,45 +399,78 @@ rulesForm.addEventListener('submit', (event) => event.preventDefault());
 role('rules-reset', rulesForm).addEventListener('click', () => store.resetRules());
 dash.onData(showRules);
 
-/* ---------- backup file ---------- */
+/* ---------- positions as a file: save here, load anywhere ---------- */
 
-const box = document.getElementById('pos-store');
+const listBox = document.getElementById('pos-list');
+const storeBox = document.getElementById('pos-store');
 const tell = (words, bad) => {
-  const msg = role('store-msg', box);
+  const msg = role('file-msg', listBox);
   msg.textContent = words;
   msg.classList.toggle('tb-bad', !!bad);
 };
-role('export', box).addEventListener('click', () => {
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+role('export', listBox).addEventListener('click', () => {
+  const name = 'trading-dashboard-positions-' + new Date().toISOString().slice(0, 10) + '.json';
   const blob = new Blob([store.exportText()], { type: 'application/json' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'trading-dashboard-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  link.download = name;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  tell('Backup file saved to your downloads folder.');
+  store.markFiled();
+  tell('Saved as ' + name + ' in your downloads folder. To use it elsewhere, open this page there and choose “Load positions from a file”.');
 });
-const picker = role('import-file', box);
-role('import', box).addEventListener('click', () => picker.click());
-picker.addEventListener('change', async () => {
-  const file = picker.files && picker.files[0];
-  picker.value = '';
+
+const picker = role('import-file', listBox);
+const loadFile = async (file) => {
   if (!file) return;
   try {
     const source = await file.text();
     const have = store.positions().length;
-    if (have && !confirm('Replace everything saved in this browser with the content of ' + file.name + '?')) return;
-    const result = store.importText(source);
+    const result = store.importText(source, (count) => !have || confirm('Replace the ' + plural(have, 'position', 'positions') + ' in this browser with the ' + count + ' in ' + file.name + '?'));
+    if (!result) return tell('Nothing was changed.');
     stopEdit();
-    tell('Loaded ' + result.positions + (result.positions === 1 ? ' position' : ' positions') + ' from ' + file.name + '.' + (result.dropped ? ' ' + result.dropped + ' entries were incomplete and left out.' : ''));
+    tell('Loaded ' + plural(result.positions, 'position', 'positions') + ' from ' + file.name + ', with the sell rules, watchlist and hidden names saved in it.' + (result.dropped ? ' ' + plural(result.dropped, 'entry was', 'entries were') + ' incomplete and left out.' : ''));
   } catch (error) {
     tell(error.message, true);
   }
+};
+role('import', listBox).addEventListener('click', () => picker.click());
+picker.addEventListener('change', () => {
+  const file = picker.files && picker.files[0];
+  picker.value = '';
+  loadFile(file);
 });
-role('wipe', box).addEventListener('click', () => {
+/* a file can also be dropped onto the list */
+listBox.addEventListener('dragover', (event) => {
+  if (event.dataTransfer && [...event.dataTransfer.types].includes('Files')) event.preventDefault();
+});
+listBox.addEventListener('drop', (event) => {
+  const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+  if (!file) return;
+  event.preventDefault();
+  loadFile(file);
+});
+
+/* whether the file you last saved or loaded still holds what this browser holds */
+dash.draw('filestate', (el) => {
+  const info = store.info();
+  role('export', listBox).disabled = info.empty; /* nothing to put in a file yet */
+  el.classList.toggle('tb-filestate-open', !!info.unfiled);
+  if (info.empty) el.textContent = '';
+  else if (!info.filed) el.textContent = 'Not saved to a file yet.';
+  else if (info.unfiled) el.textContent = 'Changed since your last file of ' + F.stamp(info.filed) + '.';
+  else el.textContent = 'Same as your file of ' + F.stamp(info.filed) + '.';
+});
+
+role('wipe', storeBox).addEventListener('click', () => {
   if (!confirm('Delete all positions, sell rules, the watchlist and hidden names saved in this browser? This cannot be undone.')) return;
   store.wipe();
   stopEdit();
-  tell('Everything saved here was deleted.');
+  tell('');
+  const msg = role('store-msg', storeBox);
+  msg.textContent = 'Everything saved in this browser was deleted. Files you saved earlier are untouched.';
 });
