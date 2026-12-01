@@ -425,7 +425,8 @@ def update_spx(vix: pd.Series) -> pd.Series:
         return old
     if len(merged) > len(old):
         write_close_file(path, merged)
-    note = f"{len(merged) - len(old)} new closes" + (f" from {' and '.join(used)}" if used else "")
+    added = len(merged) - len(old)
+    note = f"{added} new {'close' if added == 1 else 'closes'} from {' and '.join(used)}" if added else "already up to date"
     report("spx", "S&P 500 close", True, day(merged.index[-1]), note)
     return merged
 
