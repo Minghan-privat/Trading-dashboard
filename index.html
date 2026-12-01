@@ -113,6 +113,32 @@
             <tbody data-draw="gauges"></tbody>
           </table>
         </div>
+        <div class="tb-use">
+          <p class="tb-use-now">Three of these gauges go back to 1990: VIX level, S&amp;P 500 trend and fall from the record. <span data-draw="usenow" data-ind="gauges3"></span></p>
+          <p class="tb-use-h">How to use it</p>
+          <ul class="tb-use-list">
+            <li>The count sums up the mood; it is not a signal by itself. With all three long-running gauges under stress the index still rose more often than it fell, but one time in ten the result <span data-draw="hl">—</span> later was worse than <b data-draw="v" data-source="followed" data-where="id=gauges3|3" data-field="bad" data-fmt="sp1">—</b>, against <b data-draw="v" data-source="followed" data-where="id=gauges3|0" data-field="bad" data-fmt="sp1">—</b> with none under stress.</li>
+            <li>More gauges under stress is a reason to add in smaller steps and to act on sell-rule hits. It has not been a reason to sell everything. Each gauge has its own graph and guidance on the <a href="#market" data-go="market">Market</a> tab.</li>
+          </ul>
+          <details class="tb-use-more">
+            <summary>What followed each count</summary>
+            <p class="vx-note">S&amp;P 500 change over the next <span data-draw="hl">—</span>, from the close after each day, by how many of the three long-running gauges were under stress.</p>
+            <div class="vx-scroll">
+              <table class="vx-table" data-source="followed" data-row-key="id">
+                <thead>
+                  <tr>
+                    <th class="vx-l" data-field="label">Under stress</th>
+                    <th data-field="days">Days</th>
+                    <th data-field="higher">Ended higher</th>
+                    <th data-field="avg">Average</th>
+                    <th data-field="bad">One time in ten, worse than</th>
+                  </tr>
+                </thead>
+                <tbody data-draw="usetable" data-ind="gauges3"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
       </section>
 
       <section class="vx-card" id="mine">
@@ -173,6 +199,7 @@
           <tbody data-draw="indices"></tbody>
         </table>
       </div>
+      <p class="tb-use-line"><b>How to use it:</b> a market above its average and close to its 52-week high is in an uptrend; one below its average calls for the same care as the S&amp;P 500 does on the <a href="#market" data-go="market">Market</a> tab. Comparing the rows shows where new money has been rewarded lately.</p>
     </section>
   </div>
 
@@ -189,58 +216,363 @@
           <button type="button" data-range="all" aria-pressed="false">All</button>
         </div>
       </div>
+      <div class="vx-seg">
+        <span class="vx-seg-label">Look ahead</span>
+        <div class="vx-seg-btns" role="group" aria-label="Look-ahead period">
+          <button type="button" data-horizon="3m" aria-pressed="false">3 months</button>
+          <button type="button" data-horizon="6m" aria-pressed="false">6 months</button>
+          <button type="button" data-horizon="12m" aria-pressed="false">12 months</button>
+        </div>
+      </div>
     </div>
+    <p class="vx-note tb-lead">Under every graph: today's reading, what the S&amp;P 500 did after readings like it, and how investors commonly act on it. The record is history, not a forecast, and none of it is advice for your situation.</p>
 
     <section class="vx-card" id="vix-chart">
       <h2 class="vx-h">VIX, daily close</h2>
       <p class="vx-legend"><span><i class="vx-key vx-key-a"></i>VIX close</span><span><i class="vx-key vx-key-band"></i>Fear episode: from a close at or above <span data-draw="k" data-k="enter">—</span> until the VIX is back under <span data-draw="k" data-k="exit">—</span></span></p>
       <div class="vx-chart dash-skeleton" data-draw="vixchart" data-source="days" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="usenow" data-ind="regime"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Under <span data-draw="g" data-g="vix">—</span>:</b> no signal. Most days look like this and were followed by the market's ordinary record, so keep to your plan.</li>
+          <li><b><span data-draw="g" data-g="vix">—</span> to <span data-draw="k" data-k="enter">—</span>:</b> let the trend decide. With the S&amp;P 500 at or above its <span data-draw="k" data-k="avgDays">—</span>-day average, such days ended higher <span data-draw="hl">—</span> later <b data-draw="v" data-source="regimes" data-where="zone=Elevated" data-field="above_higher" data-fmt="p0">—</b> of the time; below it, <b data-draw="v" data-source="regimes" data-where="zone=Elevated" data-field="below_higher" data-fmt="p0">—</b>. Below the average, add slowly and take your sell rules seriously.</li>
+          <li><b><span data-draw="k" data-k="enter">—</span> and above:</b> fear has been a time to buy rather than to sell. The average change after Fear and Panic days was <b data-draw="v" data-source="regimes" data-where="zone=Fear" data-field="any_avg" data-fmt="sp1">—</b> and <b data-draw="v" data-source="regimes" data-where="zone=Panic" data-field="any_avg" data-fmt="sp1">—</b>, against <b data-draw="v" data-source="regimes" data-where="zone=All days" data-field="any_avg" data-fmt="sp1">—</b> for all days. The first close at that level came early, though: the index typically moved a further <b data-draw="v" data-source="triggers" data-row="0" data-field="typical_drop" data-fmt="sp1">—</b> before it turned. The usual way to act is to add to broad index funds in two or three steps over several weeks.</li>
+          <li><b>Not a sell signal:</b> every rule that sold on calm or on fear ended behind buy and hold, and holding back monthly savings for a spike did worse than investing every month. Both tables are on the <a href="#evidence" data-go="evidence">VIX history</a> tab.</li>
+        </ul>
+        <details class="tb-use-more">
+          <summary>What followed each reading</summary>
+          <p class="vx-note">S&amp;P 500 change over the next <span data-draw="hl">—</span>, from the close after each day. The bar is the share of days that ended higher; its tick marks that share for all days of the period. Grey figures rest on fewer than <span data-draw="k" data-k="few">—</span> days.</p>
+          <div class="vx-scroll">
+            <table class="vx-table" data-source="followed" data-row-key="id">
+              <thead>
+                <tr>
+                  <th class="vx-l" data-field="label">Reading</th>
+                  <th data-field="days">Days</th>
+                  <th data-field="higher">Ended higher</th>
+                  <th data-field="avg">Average</th>
+                  <th data-field="bad">One time in ten, worse than</th>
+                </tr>
+              </thead>
+              <tbody data-draw="usetable" data-ind="vix"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
     </section>
 
     <section class="vx-card" id="spx-chart">
       <h2 class="vx-h">S&amp;P 500 and its <span data-draw="k" data-k="avgDays">—</span>-day average</h2>
       <p class="vx-legend"><span><i class="vx-key vx-key-b"></i>S&amp;P 500 close</span><span><i class="vx-key"></i><span data-draw="k" data-k="avgDays">—</span>-day average</span><span><i class="vx-key vx-key-band"></i>Fear episode</span></p>
       <div class="vx-chart dash-skeleton" data-draw="spxchart" data-source="days" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="usenow" data-ind="trend"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Above the average:</b> the ordinary state, about three days in four. Nothing to do.</li>
+          <li><b>Below the average:</b> gains still came more often than losses, but the bad cases were far worse. One time in ten the result <span data-draw="hl">—</span> later was worse than <b data-draw="v" data-source="followed" data-where="id=trend|below" data-field="bad" data-fmt="sp1">—</b>, against <b data-draw="v" data-source="followed" data-where="id=trend|above" data-field="bad" data-fmt="sp1">—</b> above the average. A time to pause new single-stock purchases and to act on sell-rule hits rather than wait.</li>
+          <li><b>What the line is good for:</b> limiting losses, not beating the market. Holding the index only while it stood above the average at each month-end turned 1 into <b data-draw="v" data-source="rules" data-row="4" data-field="worth" data-fmt="n1">—</b>, against <b data-draw="v" data-source="rules" data-row="0" data-field="worth" data-fmt="n1">—</b> for buy and hold, with a deepest loss of <b data-draw="v" data-source="rules" data-row="4" data-field="deepest" data-fmt="sp0">—</b> against <b data-draw="v" data-source="rules" data-row="0" data-field="deepest" data-fmt="sp0">—</b>.</li>
+          <li><b>Near the line:</b> crossings come in clusters, so one close on the other side is weak evidence. The list of regime changes at the foot of this tab shows how often it flipped lately.</li>
+        </ul>
+        <details class="tb-use-more">
+          <summary>What followed each reading</summary>
+          <p class="vx-note">S&amp;P 500 change over the next <span data-draw="hl">—</span>, from the close after each day. The bar is the share of days that ended higher; its tick marks that share for all days of the period. Grey figures rest on fewer than <span data-draw="k" data-k="few">—</span> days.</p>
+          <div class="vx-scroll">
+            <table class="vx-table" data-source="followed" data-row-key="id">
+              <thead>
+                <tr>
+                  <th class="vx-l" data-field="label">Reading</th>
+                  <th data-field="days">Days</th>
+                  <th data-field="higher">Ended higher</th>
+                  <th data-field="avg">Average</th>
+                  <th data-field="bad">One time in ten, worse than</th>
+                </tr>
+              </thead>
+              <tbody data-draw="usetable" data-ind="trend"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
     </section>
 
+    <h2 class="tb-group">Stress and mood</h2>
     <div class="tb-grid">
       <section class="vx-card" id="m-drawdown">
         <h2 class="vx-h">S&amp;P 500: distance from its record close</h2>
         <p class="vx-note">How deep the current fall is. A fall of <span data-draw="g" data-g="correction">—</span>% is commonly called a correction, <span data-draw="g" data-g="bear">—</span>% a bear market.</p>
         <p class="tb-latest" data-draw="minilast" data-chart="drawdown"></p>
         <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="drawdown" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="usenow" data-ind="drawdown"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Near the record:</b> not a reason to sell. After days less than <span data-draw="g" data-g="dip">—</span>% under it, the index stood higher <span data-draw="hl">—</span> later <b data-draw="v" data-source="followed" data-where="id=drawdown|near" data-field="higher" data-fmt="p0">—</b> of the time.</li>
+          <li><b>In a fall:</b> depth alone is no bargain signal. The average result after days in a correction was <b data-draw="v" data-source="followed" data-where="id=drawdown|correction" data-field="avg" data-fmt="sp1">—</b>, no better than the <b data-draw="v" data-source="followed" data-where="id=drawdown|all" data-field="avg" data-fmt="sp1">—</b> after all days, and the worst tenth was deeper at <b data-draw="v" data-source="followed" data-where="id=drawdown|correction" data-field="bad" data-fmt="sp1">—</b>. Read it together with the VIX and the trend.</li>
+          <li><b>Falls are routine:</b> in <b data-draw="v" data-source="falls" data-row="0" data-field="fell10" data-fmt="n0">—</b> of the <b data-draw="v" data-source="falls" data-row="0" data-field="years" data-fmt="n0">—</b> calendar years from <b data-draw="v" data-source="falls" data-row="0" data-field="first" data-fmt="text">—</b> to <b data-draw="v" data-source="falls" data-row="0" data-field="last" data-fmt="text">—</b> the index dropped <span data-draw="g" data-g="correction">—</span>% or more from a high at some point, and in <b data-draw="v" data-source="falls" data-row="0" data-field="fell10_up" data-fmt="n0">—</b> of those years it still ended higher. If you want to add during falls, fix the steps beforehand, for example a part at <span data-draw="g" data-g="correction">—</span>% under the record and a part at <span data-draw="g" data-g="bear">—</span>%.</li>
+        </ul>
+        <details class="tb-use-more">
+          <summary>What followed each reading</summary>
+          <p class="vx-note">S&amp;P 500 change over the next <span data-draw="hl">—</span>, from the close after each day. The bar is the share of days that ended higher; its tick marks that share for all days of the period. Grey figures rest on fewer than <span data-draw="k" data-k="few">—</span> days.</p>
+          <div class="vx-scroll">
+            <table class="vx-table" data-source="followed" data-row-key="id">
+              <thead>
+                <tr>
+                  <th class="vx-l" data-field="label">Reading</th>
+                  <th data-field="days">Days</th>
+                  <th data-field="higher">Ended higher</th>
+                  <th data-field="avg">Average</th>
+                  <th data-field="bad">One time in ten, worse than</th>
+                </tr>
+              </thead>
+              <tbody data-draw="usetable" data-ind="drawdown"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
       </section>
       <section class="vx-card" id="m-term">
         <h2 class="vx-h">VIX against the 3-month VIX</h2>
         <p class="vx-note">The VIX divided by Cboe's 3-month version of it. Under 1, traders expect more turbulence later than now, which is the usual state. At 1 or above, the fear is about right now.</p>
         <p class="tb-latest" data-draw="minilast" data-chart="term"></p>
         <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="term" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="usenow" data-ind="term"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Under <span data-draw="g" data-g="term">—</span>:</b> the usual state, about nine days in ten. No signal.</li>
+          <li><b>At <span data-draw="g" data-g="term">—</span> or above:</b> panic about the next few weeks. In this history that marked short scares more than the start of long declines: such days ended higher <span data-draw="hl">—</span> later <b data-draw="v" data-source="followed" data-where="id=term|inverted" data-field="higher" data-fmt="p0">—</b> of the time (all days: <b data-draw="v" data-source="followed" data-where="id=term|all" data-field="higher" data-fmt="p0">—</b>). A reason not to sell into the scare, and to add only in steps.</li>
+          <li><b>Limit:</b> the series starts in 2009, so it has never been through a long bear market like 2000 to 2002 or 2008.</li>
+        </ul>
+        <details class="tb-use-more">
+          <summary>What followed each reading</summary>
+          <p class="vx-note">S&amp;P 500 change over the next <span data-draw="hl">—</span>, from the close after each day. The bar is the share of days that ended higher; its tick marks that share for all days of the period. Grey figures rest on fewer than <span data-draw="k" data-k="few">—</span> days.</p>
+          <div class="vx-scroll">
+            <table class="vx-table" data-source="followed" data-row-key="id">
+              <thead>
+                <tr>
+                  <th class="vx-l" data-field="label">Reading</th>
+                  <th data-field="days">Days</th>
+                  <th data-field="higher">Ended higher</th>
+                  <th data-field="avg">Average</th>
+                  <th data-field="bad">One time in ten, worse than</th>
+                </tr>
+              </thead>
+              <tbody data-draw="usetable" data-ind="term"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
       </section>
       <section class="vx-card" id="m-breadth">
         <h2 class="vx-h">S&amp;P 500 stocks above their own <span data-draw="k" data-k="avgDays">—</span>-day average</h2>
-        <p class="vx-note">How many members share the trend. An index can hold up on a few large companies while most stocks are already falling. This history builds up from the first daily update.</p>
+        <p class="vx-note">How many members share the trend. An index can hold up on a few large companies while most stocks are already falling.</p>
         <p class="tb-latest" data-draw="minilast" data-chart="breadth"></p>
         <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="breadth" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now">This series is still too short for a record of what followed. It grows by one day with every update.</p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Above half and rising:</b> most stocks take part in the advance, the sturdier kind of market.</li>
+          <li><b>Index near its record while this share falls:</b> fewer and fewer stocks carry the index. Many investors read that gap as an early warning and become choosier with new purchases.</li>
+          <li><b>For single stocks:</b> when under half of all stocks are in an uptrend, the uptrend screens under <a href="#ideas" data-go="ideas">Ideas</a> return fewer names. Take the shorter list as information, not as a reason to lower the bar.</li>
+        </ul>
+      </div>
       </section>
       <section class="vx-card" id="m-stress">
         <h2 class="vx-h">Financial stress index</h2>
-        <p class="vx-note">The daily index of the US Treasury's Office of Financial Research, built from 33 market measures such as yield spreads, valuations and interest rates. Zero is the average; above zero, markets are under more stress than usual. It arrives two business days late.</p>
+        <p class="vx-note">The daily index of the US Treasury's Office of Financial Research, built from 33 market measures such as yield spreads, valuations and interest rates. Zero is the average; above zero, markets are under more stress than usual.</p>
         <p class="tb-latest" data-draw="minilast" data-chart="stress"></p>
         <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="stress" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="usenow" data-ind="stress"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Zero or below:</b> credit and funding markets are calm. Such days ended higher <span data-draw="hl">—</span> later <b data-draw="v" data-source="followed" data-where="id=stress|below" data-field="higher" data-fmt="p0">—</b> of the time.</li>
+          <li><b>Above <span data-draw="g" data-g="stressHigh">—</span>:</b> the clearest warning on this page. Such days ended higher <span data-draw="hl">—</span> later only <b data-draw="v" data-source="followed" data-where="id=stress|high" data-field="higher" data-fmt="p0">—</b> of the time, and one time in ten the result was worse than <b data-draw="v" data-source="followed" data-where="id=stress|high" data-field="bad" data-fmt="sp1">—</b>. Unlike a VIX spike, readings like this lasted for many months, from 2000 into 2003 and from late 2007 into 2009.</li>
+          <li><b>How investors use it:</b> while it is above <span data-draw="g" data-g="stressHigh">—</span>, stop adding to shares on dips and go through your positions against your sell rules. It arrives two business days late and moves slowly, so it confirms trouble rather than announcing it.</li>
+        </ul>
+        <details class="tb-use-more">
+          <summary>What followed each reading</summary>
+          <p class="vx-note">S&amp;P 500 change over the next <span data-draw="hl">—</span>, from the close after each day. The bar is the share of days that ended higher; its tick marks that share for all days of the period. Grey figures rest on fewer than <span data-draw="k" data-k="few">—</span> days.</p>
+          <div class="vx-scroll">
+            <table class="vx-table" data-source="followed" data-row-key="id">
+              <thead>
+                <tr>
+                  <th class="vx-l" data-field="label">Reading</th>
+                  <th data-field="days">Days</th>
+                  <th data-field="higher">Ended higher</th>
+                  <th data-field="avg">Average</th>
+                  <th data-field="bad">One time in ten, worse than</th>
+                </tr>
+              </thead>
+              <tbody data-draw="usetable" data-ind="stress"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      </section>
+    </div>
+
+    <h2 class="tb-group">Interest rates and the dollar</h2>
+    <div class="tb-grid">
+      <section class="vx-card" id="m-y10">
+        <h2 class="vx-h">US 10-year Treasury yield</h2>
+        <p class="vx-note">What lending to the US government for ten years pays, in % a year (Cboe's TNX index).</p>
+        <p class="tb-latest" data-draw="minilast" data-chart="y10"></p>
+        <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="y10" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="usenow" data-ind="y10"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>No timing signal for the index:</b> after years in which the yield rose by more than <span data-draw="g" data-g="yieldMove">—</span> point, the S&amp;P 500 stood higher <span data-draw="hl">—</span> later <b data-draw="v" data-source="followed" data-where="id=y10|rose" data-field="higher" data-fmt="p0">—</b> of the time, no worse than the <b data-draw="v" data-source="followed" data-where="id=y10|all" data-field="higher" data-fmt="p0">—</b> after all days.</li>
+          <li><b>What it changes:</b> which shares suffer. Rising yields weigh most on companies valued on profits far in the future, such as fast growers at high prices, and less on banks and insurers.</li>
+          <li><b>The bar for shares:</b> safe ten-year US bonds pay <b data-draw="v" data-source="latest" data-where="id=y10" data-field="value" data-fmt="n2">—</b>% a year in dollars. The higher that figure, the more a risky share has to promise to be worth holding instead.</li>
+        </ul>
+        <details class="tb-use-more">
+          <summary>What followed each reading</summary>
+          <p class="vx-note">S&amp;P 500 change over the next <span data-draw="hl">—</span>, from the close after each day. The bar is the share of days that ended higher; its tick marks that share for all days of the period. Grey figures rest on fewer than <span data-draw="k" data-k="few">—</span> days.</p>
+          <div class="vx-scroll">
+            <table class="vx-table" data-source="followed" data-row-key="id">
+              <thead>
+                <tr>
+                  <th class="vx-l" data-field="label">Reading</th>
+                  <th data-field="days">Days</th>
+                  <th data-field="higher">Ended higher</th>
+                  <th data-field="avg">Average</th>
+                  <th data-field="bad">One time in ten, worse than</th>
+                </tr>
+              </thead>
+              <tbody data-draw="usetable" data-ind="y10"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      </section>
+      <section class="vx-card" id="m-curve">
+        <h2 class="vx-h">Yield curve: 10-year less 3-month yield</h2>
+        <p class="vx-note">How much more ten-year US bonds pay than three-month bills, in points. Below zero the curve is called inverted.</p>
+        <p class="tb-latest" data-draw="minilast" data-chart="curve"></p>
+        <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="curve" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="usenow" data-ind="curve"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Above zero:</b> the normal state. Long-term bonds pay more than short-term bills.</li>
+          <li><b>Below zero (inverted):</b> bond investors expect interest rates to fall, which usually goes with a weakening economy. From 1969 to 2020 every inversion was followed by a US recession, mostly within 6 to 18 months; the long inversion of 2022 to 2024 had not been followed by one as of late 2026. For shares the signal has been blunt: such days ended higher <span data-draw="hl">—</span> later <b data-draw="v" data-source="followed" data-where="id=curve|inverted" data-field="higher" data-fmt="p0">—</b> of the time, against <b data-draw="v" data-source="followed" data-where="id=curve|all" data-field="higher" data-fmt="p0">—</b> for all days.</li>
+          <li><b>How investors use it:</b> as a slow background reading. An inversion is a reason to check that your portfolio could sit through a recession. It is not a reason to sell on the day.</li>
+        </ul>
+        <details class="tb-use-more">
+          <summary>What followed each reading</summary>
+          <p class="vx-note">S&amp;P 500 change over the next <span data-draw="hl">—</span>, from the close after each day. The bar is the share of days that ended higher; its tick marks that share for all days of the period. Grey figures rest on fewer than <span data-draw="k" data-k="few">—</span> days.</p>
+          <div class="vx-scroll">
+            <table class="vx-table" data-source="followed" data-row-key="id">
+              <thead>
+                <tr>
+                  <th class="vx-l" data-field="label">Reading</th>
+                  <th data-field="days">Days</th>
+                  <th data-field="higher">Ended higher</th>
+                  <th data-field="avg">Average</th>
+                  <th data-field="bad">One time in ten, worse than</th>
+                </tr>
+              </thead>
+              <tbody data-draw="usetable" data-ind="curve"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
       </section>
       <section class="vx-card" id="m-eurusd">
         <h2 class="vx-h">US dollars per euro</h2>
-        <p class="vx-note">ECB reference rate. When this line rises, the euro buys more dollars and US holdings are worth less in euro, whatever their dollar price did.</p>
+        <p class="vx-note">The European Central Bank's daily reference rate.</p>
         <p class="tb-latest" data-draw="minilast" data-chart="eurusd"></p>
         <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="eurusd" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now">Since <b data-draw="v" data-source="latest" data-where="id=eurusd" data-field="first" data-fmt="year">—</b> one euro has bought between <b data-draw="v" data-source="latest" data-where="id=eurusd" data-field="low" data-fmt="n2">—</b> and <b data-draw="v" data-source="latest" data-where="id=eurusd" data-field="high" data-fmt="n2">—</b> dollars.</p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Rising line:</b> the euro gains, and US holdings lose value in euro even when their dollar price stands still. A falling line does the opposite.</li>
+          <li><b>No timing signal for shares.</b> Its use is to know how much of a US position's result is currency; the next graph shows the S&amp;P 500 both ways.</li>
+          <li><b>Ways to deal with it:</b> accept it and hold for the long run, keep part of the portfolio in European shares, or buy euro-hedged versions of US ETFs. The hedge is not free: each year it costs about the gap between US and euro short-term interest rates.</li>
+        </ul>
+      </div>
       </section>
-      <section class="vx-card" id="m-y10">
-        <h2 class="vx-h">US 10-year Treasury yield</h2>
-        <p class="vx-note">What lending to the US government for ten years pays, in % a year (Cboe's TNX index). Rising yields make future company profits worth less today and weigh most on expensive growth stocks.</p>
-        <p class="tb-latest" data-draw="minilast" data-chart="y10"></p>
-        <div class="vx-chart tb-chart dash-skeleton" data-draw="mini" data-chart="y10" tabindex="0"></div>
+      <section class="vx-card" id="m-fx">
+        <h2 class="vx-h">S&amp;P 500 in euro and in dollars</h2>
+        <p class="vx-note">The same index twice, both set to 100 at the start of the range. The distance between the lines is what the exchange rate did to a euro investor.</p>
+        <p class="vx-legend tb-legend-low"><span><i class="vx-key vx-key-b"></i>S&amp;P 500 in dollars</span><span><i class="vx-key tb-key-c"></i>S&amp;P 500 in euro</span></p>
+        <div class="vx-chart tb-chart tb-chart-pair dash-skeleton" data-draw="pair" data-pair="fx" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="pairnow" data-pair="fx"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>The euro line is your line.</b> It is what a US index fund bought in euro has done. Judge US positions by it, not by the dollar chart.</li>
+          <li><b>A wide gap between the lines</b> means much of the gain or loss came from the currency, and that part can reverse without share prices moving. Worth knowing before you add to US positions after a long run in either direction.</li>
+        </ul>
+      </div>
       </section>
     </div>
+
+    <h2 class="tb-group">Who is leading</h2>
+    <div class="tb-grid">
+      <section class="vx-card" id="m-region">
+        <h2 class="vx-h">US against Europe</h2>
+        <p class="vx-note">The S&amp;P 500 in euro and the STOXX Europe 600, both set to 100 at the start of the range. Europe's history here starts in 2004.</p>
+        <p class="vx-legend tb-legend-low"><span><i class="vx-key tb-key-c"></i>S&amp;P 500 in euro</span><span><i class="vx-key vx-key-a"></i>STOXX Europe 600</span></p>
+        <div class="vx-chart tb-chart tb-chart-pair dash-skeleton" data-draw="pair" data-pair="region" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="pairnow" data-pair="region"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Shows where the strength is.</b> One region has often led for years at a time, and the lead has also turned without warning.</li>
+          <li><b>How investors use it:</b> to tilt new money towards the leader, or to rebalance towards the laggard. Both are defensible; switching everything after the gap has already opened is the costly move.</li>
+          <li><b>Limit:</b> both lines are price indices. European companies pay out more in dividends, so the graph flatters the US somewhat.</li>
+        </ul>
+      </div>
+      </section>
+      <section class="vx-card" id="m-tech">
+        <h2 class="vx-h">Nasdaq-100 against the S&amp;P 500</h2>
+        <p class="vx-note">Large technology and growth companies against the broad US market, both set to 100 at the start of the range.</p>
+        <p class="vx-legend tb-legend-low"><span><i class="vx-key vx-key-b"></i>S&amp;P 500</span><span><i class="vx-key vx-key-a"></i>Nasdaq-100</span></p>
+        <div class="vx-chart tb-chart tb-chart-pair dash-skeleton" data-draw="pair" data-pair="tech" tabindex="0"></div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="pairnow" data-pair="tech"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Nasdaq-100 pulling ahead:</b> investors are paying up for large technology and growth companies.</li>
+          <li><b>Nasdaq-100 falling behind while the S&amp;P 500 holds:</b> money is moving to steadier sectors, often a sign of growing caution.</li>
+          <li><b>For your portfolio:</b> if most of your positions move with the Nasdaq line, they are one bet and will fall together. The sector table below and the bars under <a href="#positions" data-go="positions">My positions</a> show how concentrated you are.</li>
+        </ul>
+      </div>
+      </section>
+    </div>
+
+    <section class="vx-card" id="m-sectors">
+      <h2 class="vx-h">S&amp;P 500 sectors: where the uptrends are</h2>
+      <p class="vx-note">For each sector, the share of its stocks that closed at or above their own <span data-draw="k" data-k="avgDays">—</span>-day average, with the middle stock's price change. The bar's tick marks the share for all members.</p>
+      <div class="vx-scroll dash-skeleton">
+        <table class="vx-table" data-source="sectors" data-row-key="sector">
+          <thead>
+            <tr>
+              <th class="vx-l" data-field="sector">Sector</th>
+              <th data-field="stocks">Stocks</th>
+              <th data-field="above">Above their <span data-draw="k" data-k="avgDays">—</span>-day average</th>
+              <th data-field="m12">Middle stock, 12 months</th>
+              <th data-field="m3">Middle stock, 3 months</th>
+            </tr>
+          </thead>
+          <tbody data-draw="sectors"></tbody>
+        </table>
+      </div>
+      <div class="tb-use">
+        <p class="tb-use-now" data-draw="sectornow"></p>
+        <p class="tb-use-h">How to use it</p>
+        <ul class="tb-use-list">
+          <li><b>Top rows:</b> most stocks of the sector are in uptrends. Ideas from the screen in these sectors have the wind behind them.</li>
+          <li><b>Bottom rows:</b> fewer of the sector's stocks are in uptrends, and under half means most of them are falling. Single names there fight the tide, so check the sector's row before buying a falling stock.</li>
+          <li><b>For your portfolio:</b> several positions from one sector near the bottom are one bet, not several.</li>
+        </ul>
+      </div>
+    </section>
 
     <section class="vx-card" id="changes">
       <h2 class="vx-h">Latest regime changes</h2>
@@ -328,11 +660,13 @@
             <h3 class="vx-h3">Where the money is</h3>
             <p class="vx-note">Share of what all positions are worth now, largest first.</p>
             <div class="tb-bars" data-draw="posbars" data-kind="weight"></div>
+            <p class="tb-use-line"><b>How to use it:</b> a bar that towers over the rest means one position decides your result. The usual remedies are to send new money to the smaller positions or to trim the largest back to your size line.</p>
           </div>
           <div>
             <h3 class="vx-h3">Gain or loss since purchase</h3>
             <p class="vx-note">Change against your purchase price, in euro terms.</p>
             <div class="tb-bars" data-draw="posbars" data-kind="pl"></div>
+            <p class="tb-use-line"><b>How to use it:</b> hold each loser against the reason you bought it, not against the price you paid. If the reason is gone, a hit on your loss line is the prompt to act; if it still stands, look at the trend column before adding.</p>
           </div>
         </div>
       </div>
@@ -573,7 +907,9 @@
       <li>Zones: Calm under <span data-draw="k" data-k="edge0">—</span>, Normal up to <span data-draw="k" data-k="edge1">—</span>, Elevated up to <span data-draw="k" data-k="edge2">—</span>, Fear up to <span data-draw="k" data-k="edge3">—</span>, Panic from there. These edges are round numbers chosen for this page, not an official scale.</li>
       <li>Trend: a close against the average of the last <span data-draw="k" data-k="avgDays">—</span> closes, for the S&amp;P 500 and for every single name.</li>
       <li>Every look-ahead figure starts at the close after the day in question, because a close can only be acted on afterwards. Changes are index changes: dividends would add to every figure, costs and taxes would take away.</li>
-      <li>Neighbouring days share most of their look-ahead window, so thousands of days are far fewer separate cases. The episode counts in the tables are the honest sample sizes.</li>
+      <li>Neighbouring days share most of their look-ahead window, so thousands of days are far fewer separate cases. The episode counts and the number of stretches in the tables are the honest sample sizes.</li>
+      <li>The record under each graph files every day under the reading that was known on it. The stress index is published two business days late, so its days are filed under the value of two sessions earlier. The 3-month yield is Cboe's IRX index, a discount rate, converted to a yield.</li>
+      <li>"How to use it" describes what the record shows and what investors commonly do with such a reading. It cannot weigh your own finances, taxes or goals.</li>
       <li>Stock and ETF figures use closing prices adjusted for share splits but not for dividends. The screen covers the S&amp;P 500 members, about 200 large European companies and a list of ETFs that trade in euro on Xetra; the lists are in the repository's config folder.</li>
       <li>Sell rules and screens are mechanical checks on prices. They cannot see your tax position, your other assets or why you bought something.</li>
       <li>The past record of a regime or a rule is not a forecast, and nothing on this page is investment advice.</li>
@@ -582,7 +918,7 @@
 
   <details class="vx-details" id="sources">
     <summary>Where the data comes from, and how fresh it is</summary>
-    <p>A job in the GitHub repository fetches new closes every morning from Tuesday to Saturday, after the US market has closed. VIX and 3-month VIX: Cboe. Financial stress index: Office of Financial Research, US Treasury. Exchange rates: European Central Bank. S&amp;P 500 history: S&amp;P Dow Jones Indices by way of FRED, Federal Reserve Bank of St. Louis. New S&amp;P 500 closes, the 10-year Treasury yield, and stock, ETF and index prices: Yahoo Finance. Company list: Wikipedia by way of the datasets/s-and-p-500-companies project (CC BY-SA 4.0). The data belongs to its providers and is shown here for personal use.</p>
+    <p>A job in the GitHub repository fetches new closes every morning from Tuesday to Saturday, after the US market has closed. VIX and 3-month VIX: Cboe. Financial stress index: Office of Financial Research, US Treasury. Exchange rates: European Central Bank. S&amp;P 500 history: S&amp;P Dow Jones Indices by way of FRED, Federal Reserve Bank of St. Louis. New S&amp;P 500 closes, the 10-year and 3-month Treasury yields, the Nasdaq-100 and STOXX Europe 600 histories, and stock, ETF and index prices: Yahoo Finance. Company list: Wikipedia by way of the datasets/s-and-p-500-companies project (CC BY-SA 4.0). The data belongs to its providers and is shown here for personal use.</p>
     <div class="vx-scroll">
       <table class="vx-table" data-source="meta" data-row-key="id">
         <thead>
@@ -608,6 +944,7 @@
 <script type="module" src="assets/store.js"></script>
 <script type="module" src="assets/app.js"></script>
 <script type="module" src="assets/market.js"></script>
+<script type="module" src="assets/guide.js"></script>
 <script type="module" src="assets/positions.js"></script>
 <script type="module" src="assets/screen.js"></script>
 </body>

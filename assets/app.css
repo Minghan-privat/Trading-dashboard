@@ -151,9 +151,25 @@
   .tb-rule { align-items: flex-start; }
 }
 
-/* small charts in a row start at the same height, however long their notes are */
-.tb-grid > .vx-card { display: flex; flex-direction: column; }
-.tb-grid > .vx-card .tb-latest { margin-top: auto; padding-top: var(--cds-gap-sm); }
+/* small charts in a row start at about the same height: every note keeps room for two lines */
+.tb-grid > .vx-card > .vx-note { min-height: 2.9em; }
+.tb-chart-pair { min-height: 230px; }
+.tb-legend-low { margin-top: var(--cds-gap-sm); min-height: 1.45em; }
+.tb-group { margin: var(--cds-gap-sm) 0 calc(-1 * var(--cds-gap-sm)); font-size: var(--cds-font-size-heading); font-weight: var(--vx-med); }
+.tb-lead { margin: 0; }
+
+/* the guidance under a graph */
+.tb-use { margin-top: var(--cds-gap-md); padding-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); }
+.tb-use-now { margin: 0; max-width: 96ch; }
+.tb-use-now b, .tb-use-list b, .tb-use-line b { font-weight: var(--vx-med); color: var(--color-fg); }
+.tb-use-h { margin: var(--cds-gap-md) 0 0; font-size: var(--vx-cap); font-weight: var(--vx-med); letter-spacing: 0.02em; color: var(--color-fg-muted); }
+.tb-use-list { margin: 4px 0 0; padding-left: 18px; max-width: 96ch; }
+.tb-use-list li { margin-bottom: 5px; }
+.tb-use-list li:last-child { margin-bottom: 0; }
+.tb-use-more { margin-top: var(--cds-gap-md); font-size: var(--vx-cap); }
+.tb-use-more summary { cursor: pointer; font-weight: var(--vx-med); }
+.tb-use-more .vx-note { margin-top: var(--cds-gap-sm); }
+.tb-use-line { margin: var(--cds-gap-md) 0 0; max-width: 92ch; font-size: var(--vx-cap); color: var(--color-fg-muted); }
 
 /* a scroll box is the frame for anything positioned inside it, so nothing in a wide table widens the page */
 .vx-scroll { position: relative; }

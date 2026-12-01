@@ -6,12 +6,18 @@ const { F, make, settle, parseDay, textWidth, frame, message, xAxis, tipRow, hov
 
 /* Where each gauge flips. The wording on the page reads these same numbers. */
 const G = (VX.G = {
+  dip: 5, /* % under the record close from which a fall is counted as a dip */
   correction: 10, /* % under the record close that is commonly called a correction */
   bear: 20, /* and a bear market */
   vix: K.edges[1], /* VIX at or above the top of the Normal zone */
-  term: 1, /* VIX divided by 3-month VIX */
+  termFlat: 0.9, /* VIX divided by 3-month VIX: from here up the two are close together */
+  term: 1, /* and from here up the near-term VIX is the higher one */
   breadth: 50, /* % of S&P 500 members above their own 200-day average */
   stress: 0, /* OFR Financial Stress Index: zero is the average */
+  stressHigh: 2, /* and above this the record of the index changes clearly */
+  stressLag: 2, /* sessions after which a value of the stress index is published */
+  yieldMove: 1, /* change of the 10-year yield over a year, in points, that counts as a large move */
+  curveFlat: 1, /* 10-year yield less than this many points above the 3-month yield: a flat curve */
 });
 
 dash.draw('g', (el) => {
@@ -46,13 +52,50 @@ dash.calc('extras', {
         term.v.push(VX.round(d.vix / other, 3));
       }
     }
+    const dates = days.map((d) => d.date);
+    /* a series from another calendar, as known on each S&P 500 day: its latest value on or before that day */
+    const carry = (s) => {
+      const out = new Array(dates.length).fill(null);
+      let at = -1;
+      for (let i = 0; i < dates.length; i++) {
+        while (at + 1 < s.t.length && s.t[at + 1] <= dates[i]) at++;
+        if (at >= 0) out[i] = s.v[at];
+      }
+      return out;
+    };
+    const known = (values, make) => {
+      const out = { t: [], v: [] };
+      values.forEach((value, i) => {
+        const x = value == null ? null : make(value, i);
+        if (x != null && isFinite(x)) {
+          out.t.push(dates[i]);
+          out.v.push(x);
+        }
+      });
+      return out;
+    };
+    const y10 = from('y10');
+    const y3m = from('y3m');
+    const eurusd = from('eurusd');
+    const long = carry(y10);
+    const short = carry(y3m);
+    const rate = carry(eurusd);
     return {
-      drawdown: { t: days.map((d) => d.date), v: days.map((d) => d.drawdown) },
+      drawdown: { t: dates, v: days.map((d) => d.drawdown) },
       term,
       breadth: from('breadth'),
       stress: from('stress'),
-      eurusd: from('eurusd'),
-      y10: from('y10'),
+      eurusd,
+      y10,
+      y3m,
+      /* 10-year yield less 3-month yield, in points */
+      curve: known(long, (value, i) => (short[i] == null ? null : VX.round(value - short[i], 3))),
+      spx: { t: dates, v: days.map((d) => d.spx) },
+      /* the index as a euro investor holds it: its level divided by the dollars one euro buys */
+      spxeur: known(rate, (value, i) => days[i].spx / value),
+      stoxx: from('stoxx'),
+      ndx: from('ndx'),
+      carried: { y10: long, stress: carry(from('stress')) },
     };
   },
 });
@@ -112,6 +155,16 @@ const MINI = {
       const move = 100 * (v / before - 1);
       return 'the euro is ' + F.sp1(move) + ' against the dollar over 12 months';
     },
+  },
+  curve: {
+    name: '10-year less 3-month yield',
+    tone: 'c',
+    fmt: (v) => F.s2(v) + ' points',
+    tick: (v) => F.s1(v),
+    refs: [{ v: 0, label: 'equal' }],
+    domain: (lo, hi) => [Math.min(lo, -0.5) - 0.2, Math.max(hi, 1) + 0.2],
+    says: (v) => (v < 0 ? 'inverted: 3-month bills pay more than 10-year bonds' : 'normal: 10-year bonds pay more than 3-month bills'),
+    stressed: (v) => v < 0,
   },
   y10: {
     name: '10-year yield',

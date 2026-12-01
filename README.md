@@ -11,7 +11,7 @@ GitHub Actions job.
 | Tab | What it shows |
 | --- | --- |
 | Overview | The VIX and S&P 500 at the last close, what followed days like this since 1990, six market gauges, your positions checked against your own sell rules, and index trends. |
-| Market | VIX and S&P 500 charts, plus: distance from the record close, VIX against the 3-month VIX, share of S&P 500 stocks above their 200-day average, the OFR financial stress index, US dollars per euro, the US 10-year yield. |
+| Market | VIX and S&P 500 charts, plus: distance from the record close, VIX against the 3-month VIX, share of S&P 500 stocks above their 200-day average, the OFR financial stress index, the US 10-year yield, the yield curve, US dollars per euro, the S&P 500 in euro against dollars, US against Europe, Nasdaq-100 against the S&P 500, and a sector table. Under every graph: today's reading, what the S&P 500 did after readings like it, and how investors commonly use it. |
 | My positions | A form for your purchases (amount in euro, price per share in euro), what they are worth now, gain or loss, and which of your sell rules each one hits. |
 | Ideas | A screen over about 740 stocks and ETFs with eight selectable rules, a watchlist, and a list of names to hide. |
 | VIX history | The evidence behind the VIX readings: what followed each regime, every fear episode since 1990, and simple timing rules against buy and hold. |
@@ -38,7 +38,7 @@ there is never a reason to change `gh-pages` by hand.
 | --- | --- | --- |
 | `data/vix.csv` | VIX daily close since 1990 | Cboe |
 | `data/spx.csv` | S&P 500 daily close since 1989 | history from FRED (Federal Reserve Bank of St. Louis); new closes from Yahoo Finance |
-| `data/market.json` | 3-month VIX, financial stress index, 10-year Treasury yield, euro exchange rates, market breadth | Cboe, Office of Financial Research, Yahoo Finance, European Central Bank, own calculation |
+| `data/market.json` | 3-month VIX, financial stress index, 10-year and 3-month Treasury yields, Nasdaq-100 and STOXX Europe 600 histories, euro exchange rates, market breadth | Cboe, Office of Financial Research, Yahoo Finance, European Central Bank, own calculation |
 | `data/universe.json` | One row of price statistics per stock, ETF and index | Yahoo Finance |
 | `data/meta.json` | When the job ran and what every source returned | the job itself |
 
@@ -54,6 +54,9 @@ says so under "Where the data comes from".
   `config/sp500.csv` is a copy used when that list cannot be reached.
 - The thresholds of the gauges, sell rules and screens sit at the top of `assets/market.js`,
   `assets/store.js` and `assets/screen.js`. The wording on the page reads the same numbers.
+- The record under each graph ("what followed each reading") is worked out in `assets/guide.js`
+  from the files in `data/` every time the page loads, so it moves with the data. The "How to use it"
+  sentences are in `index.html`.
 
 ## Running it yourself
 
