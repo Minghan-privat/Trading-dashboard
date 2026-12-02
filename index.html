@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
+<meta name="repository" content="Minghan-privat/Trading-dashboard">
 <title>Trading dashboard</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/theme.css">
@@ -601,10 +602,13 @@
     <section class="vx-card" id="pos-add">
       <h2 class="vx-h" id="pos-form-title">Add a position</h2>
       <p class="vx-note">Enter how many shares you hold and the price you paid per share in euro; the amount invested follows from the two. For a share bought in several steps, one entry with the total number of shares and your average purchase price, as your broker shows it, is enough. Everything you enter stays in this browser.</p>
+      <p class="vx-note">Finding the name: type a company name, a ticker or an ISIN. Shares listed in the US are found by name. For European shares and for ETFs the ISIN is the surest way, since many funds carry almost the same name; your broker shows it for every security.</p>
       <form class="tb-form" id="pos-form" autocomplete="off" novalidate>
-        <label class="tb-field tb-wide"><span>Stock or ETF</span>
-          <input name="name" list="tb-names" required placeholder="Ticker or name, for example AAPL or Siemens">
-        </label>
+        <div class="tb-field tb-wide">
+          <label for="pos-name"><span>Stock or ETF</span></label>
+          <input id="pos-name" name="name" required placeholder="Name, ticker or ISIN, for example Nebius, AAPL or IE00BYVQ9F29" aria-describedby="pos-reads" aria-controls="pos-suggest">
+          <div class="tb-suggest" id="pos-suggest" data-role="suggest" role="group" aria-label="Names that fit what you typed" hidden></div>
+        </div>
         <label class="tb-field"><span>Number of shares <i>up to 5 decimal places</i></span>
           <input name="shares" inputmode="decimal" required placeholder="8.22368">
         </label>
@@ -620,14 +624,13 @@
         <label class="tb-field tb-wide"><span>Note <i>optional</i></span>
           <input name="note" maxlength="120" placeholder="Why you bought it, or where it is held">
         </label>
-        <p class="tb-reads" data-role="reads" aria-live="polite"></p>
+        <p class="tb-reads" id="pos-reads" data-role="reads" aria-live="polite"></p>
         <div class="tb-actions">
           <button type="submit" class="tb-btn tb-primary" data-role="submit">Add position</button>
           <button type="button" class="tb-btn" data-role="cancel" hidden>Cancel</button>
         </div>
         <p class="tb-formmsg" data-role="msg" role="status" aria-live="polite"></p>
       </form>
-      <datalist id="tb-names"></datalist>
     </section>
 
     <section class="vx-card" id="pos-list">
@@ -642,6 +645,7 @@
       <p class="tb-formmsg" data-role="file-msg" role="status" aria-live="polite"></p>
       <p class="tb-empty" data-when="nopos" hidden>Nothing here yet. Add your first position above, or load a file you saved in another browser or on another device.</p>
       <div data-when="haspos" hidden>
+        <div class="tb-ask" data-draw="feedask"></div>
         <div class="vx-scroll">
           <table class="vx-table" data-source="holdings" data-row-key="id">
             <thead>
@@ -915,7 +919,8 @@
       <li>Neighbouring days share most of their look-ahead window, so thousands of days are far fewer separate cases. The episode counts and the number of stretches in the tables are the honest sample sizes.</li>
       <li>The record under each graph files every day under the reading that was known on it. The stress index is published two business days late, so its days are filed under the value of two sessions earlier. The 3-month yield is Cboe's IRX index, a discount rate, converted to a yield.</li>
       <li>"How to use it" describes what the record shows and what investors commonly do with such a reading. It cannot weigh your own finances, taxes or goals.</li>
-      <li>Stock and ETF figures use closing prices adjusted for share splits but not for dividends. The screen covers the S&amp;P 500 members, about 200 large European companies and a list of ETFs that trade in euro on Xetra; the lists are in the repository's config folder.</li>
+      <li>Stock and ETF figures use closing prices adjusted for share splits but not for dividends. The price feed, and with it the screen, covers the S&amp;P 500 members, about 200 large European companies, a list of ETFs that trade in euro on Xetra, and every name added on request from the positions tab; the lists are in the repository's config folder. The sector table and the count of stocks above their average use the S&amp;P 500 members only.</li>
+      <li>A name added by ISIN is priced from the listing Yahoo Finance returns for it: for a fund the Xetra listing, for a company its home exchange or, failing that, its US listing. The answer to the request names the listing that was taken, so a wrong one shows at once.</li>
       <li>Sell rules and screens are mechanical checks on prices. They cannot see your tax position, your other assets or why you bought something.</li>
       <li>The past record of a regime or a rule is not a forecast, and nothing on this page is investment advice.</li>
     </ul>
@@ -923,7 +928,7 @@
 
   <details class="vx-details" id="sources">
     <summary>Where the data comes from, and how fresh it is</summary>
-    <p>A job in the GitHub repository fetches new closes every morning from Tuesday to Saturday, after the US market has closed. VIX and 3-month VIX: Cboe. Financial stress index: Office of Financial Research, US Treasury. Exchange rates: European Central Bank. S&amp;P 500 history: S&amp;P Dow Jones Indices by way of FRED, Federal Reserve Bank of St. Louis. New S&amp;P 500 closes, the 10-year and 3-month Treasury yields, the Nasdaq-100 and STOXX Europe 600 histories, and stock, ETF and index prices: Yahoo Finance. Company list: Wikipedia by way of the datasets/s-and-p-500-companies project (CC BY-SA 4.0). The data belongs to its providers and is shown here for personal use.</p>
+    <p>A job in the GitHub repository fetches new closes every morning from Tuesday to Saturday, after the US market has closed. VIX and 3-month VIX: Cboe. Financial stress index: Office of Financial Research, US Treasury. Exchange rates: European Central Bank. S&amp;P 500 history: S&amp;P Dow Jones Indices by way of FRED, Federal Reserve Bank of St. Louis. New S&amp;P 500 closes, the 10-year and 3-month Treasury yields, the Nasdaq-100 and STOXX Europe 600 histories, and stock, ETF and index prices: Yahoo Finance. Company list: Wikipedia by way of the datasets/s-and-p-500-companies project (CC BY-SA 4.0). Directory of US-listed shares, used to find a ticker from a name: Nasdaq Trader symbol lists by way of the datasets/nasdaq-listings and datasets/nyse-other-listings projects (PDDL). The data belongs to its providers and is shown here for personal use.</p>
     <div class="vx-scroll">
       <table class="vx-table" data-source="meta" data-row-key="id">
         <thead>

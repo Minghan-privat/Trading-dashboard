@@ -381,7 +381,10 @@ dash.draw('pair', (el) => {
 dash.calc('sectors', {
   inputs: ['universe'],
   fn: (universe) => {
-    const members = (universe.rows || []).filter((r) => r.g === 'US' && !r.old && r.side != null && r.sec);
+    /* S&P 500 members only: US shares added to the price feed on request are not part of the index.
+       A file written before the members were marked has no mark at all; there, every US share is one. */
+    const marked = (universe.rows || []).some((r) => r.sp);
+    const members = (universe.rows || []).filter((r) => (marked ? r.sp : r.g === 'US') && !r.old && r.side != null && r.sec);
     const row = (name, list) => ({
       sector: name,
       stocks: list.length,

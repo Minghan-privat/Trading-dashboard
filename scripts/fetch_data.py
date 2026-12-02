@@ -7,6 +7,7 @@ Reads public market data and writes the files in data/ that the page loads:
   data/spx.csv        S&P 500 daily close                       (the file in the repo, extended from Yahoo Finance)
   data/market.json    supporting series and exchange rates      (Cboe, OFR, ECB, Yahoo Finance, own calculation)
   data/universe.json  one row of price statistics per stock, ETF and index (Yahoo Finance)
+  data/directory.json names and tickers of all US-listed shares, for finding a ticker (Nasdaq Trader lists)
   data/meta.json      when the job ran and what each source returned
 
 Every source is fetched on its own. When one fails, what the repo already holds for it is
@@ -23,6 +24,7 @@ import datetime as dt
 import io
 import json
 import math
+import re
 import sys
 import time
 import traceback
@@ -45,17 +47,36 @@ OFR_FSI = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv
 ECB_ZIP = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
 ECB_API = "https://data-api.ecb.europa.eu/service/data/EXR/D.{}.EUR.SP00.A?format=csvdata&startPeriod={}"
 SP500_LIST = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
+NASDAQ_LISTED = "https://raw.githubusercontent.com/datasets/nasdaq-listings/main/data/nasdaq-listed-symbols.csv"
+OTHER_LISTED = "https://raw.githubusercontent.com/datasets/nyse-other-listings/main/data/other-listed.csv"
+YAHOO_SEARCH = "https://query2.finance.yahoo.com/v1/finance/search"
 
-FX_CODES = ["USD", "GBP", "CHF", "DKK", "SEK", "NOK"]
+FX_CODES = ["USD", "GBP", "CHF", "DKK", "SEK", "NOK"]  # the currencies asked for when only the ECB data API answers
+CONFIG_COLUMNS = ["symbol", "name", "group", "sector", "country", "isin", "currency"]
 SERIES_START = "1990-01-01"
 YEAR = 252  # sessions in a year
 PAUSE = 1.0  # seconds between Yahoo batches; longer waits are multiples of it
 SUFFIX_CURRENCY = {
     "DE": "EUR", "PA": "EUR", "AS": "EUR", "MI": "EUR", "MC": "EUR", "BR": "EUR", "HE": "EUR",
     "VI": "EUR", "IR": "EUR", "LS": "EUR", "SW": "CHF", "L": "GBp", "CO": "DKK", "ST": "SEK", "OL": "NOK",
+    # German regional exchanges, where foreign shares also trade in euro
+    "F": "EUR", "SG": "EUR", "MU": "EUR", "DU": "EUR", "BE": "EUR", "HM": "EUR", "HA": "EUR",
+    "TO": "CAD", "V": "CAD", "HK": "HKD", "T": "JPY", "AX": "AUD", "SI": "SGD", "KS": "KRW", "WA": "PLN", "PR": "CZK",
+}
+# the exchange a company's own country trades it on, by the first two letters of the ISIN
+HOME_SUFFIX = {
+    "DE": ".DE", "FR": ".PA", "NL": ".AS", "IT": ".MI", "ES": ".MC", "BE": ".BR", "AT": ".VI", "FI": ".HE",
+    "PT": ".LS", "IE": ".IR", "CH": ".SW", "GB": ".L", "DK": ".CO", "SE": ".ST", "NO": ".OL",
+}
+EURO_SUFFIXES = [".DE", ".AS", ".PA", ".MI", ".MC", ".BR", ".VI", ".HE", ".LS", ".IR", ".F", ".SG", ".MU", ".DU", ".BE", ".HM", ".HA"]
+# Yahoo's sector names, in the wording the S&P 500 list uses
+SECTOR_WORDS = {
+    "Technology": "Information Technology", "Financial Services": "Financials", "Consumer Cyclical": "Consumer Discretionary",
+    "Consumer Defensive": "Consumer Staples", "Healthcare": "Health Care", "Basic Materials": "Materials",
 }
 
 REPORT: list[dict] = []  # one entry per source, written to data/meta.json
+LOOKUPS: dict = {"not_found": {}, "waiting": []}  # what became of names that were asked for by ticker or ISIN
 
 
 def log(*parts) -> None:
@@ -130,7 +151,7 @@ def parse_ecb_wide(text: str | bytes) -> pd.DataFrame:
     frame = pd.read_csv(io.StringIO(text), dtype=str)
     frame.columns = [str(c).strip() for c in frame.columns]
     index = parse_dates(frame[frame.columns[0]])
-    keep = [c for c in FX_CODES if c in frame.columns]
+    keep = [c for c in frame.columns[1:] if re.fullmatch(r"[A-Z]{3}", c)]
     if "USD" not in keep:
         raise ValueError("no USD column")
     out = frame[keep].apply(pd.to_numeric, errors="coerce")
@@ -183,6 +204,109 @@ def currency_of(symbol: str) -> str:
     if symbol.startswith("^"):
         return "pts"
     return SUFFIX_CURRENCY.get(symbol.rsplit(".", 1)[-1], "USD") if "." in symbol else "USD"
+
+
+def suffix_of(symbol: str) -> str:
+    """The exchange ending of a Yahoo symbol: ".DE" for SAP.DE, nothing for a US listing."""
+    return "." + symbol.rsplit(".", 1)[1] if "." in symbol else ""
+
+
+def is_isin(token: str) -> bool:
+    """Twelve characters with a valid check digit."""
+    if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", token or ""):
+        return False
+    digits = "".join(str(int(ch, 36)) for ch in token)
+    total = 0
+    for i, ch in enumerate(reversed(digits)):
+        d = int(ch)
+        if i % 2 == 1:
+            d = d * 2 - 9 if d > 4 else d * 2
+        total += d
+    return total % 10 == 0
+
+
+def choose_listing(quotes: list[dict], isin: str = "") -> dict | None:
+    """Which of the listings Yahoo returns for one security to take prices from.
+    A fund: the Xetra listing, then another euro listing. A company from a European country: its home
+    exchange, then a US listing (companies such as Nebius are Dutch on paper and trade on Nasdaq), then a
+    euro listing. Anything else: the US listing, then a euro listing."""
+    usable = [q for q in quotes if q.get("symbol") and not q["symbol"].startswith("^") and q.get("type", "") in ("EQUITY", "ETF", "MUTUALFUND", "")]
+    if not usable:
+        return None
+    fund = any(q.get("type") in ("ETF", "MUTUALFUND") for q in usable)
+    home = HOME_SUFFIX.get(isin[:2])
+    if fund:
+        order = EURO_SUFFIXES + [".SW", ".L", ""]
+    elif home:
+        order = [home, ""] + EURO_SUFFIXES
+    else:
+        order = [""] + EURO_SUFFIXES
+    for suffix in order:
+        for q in usable:
+            if suffix_of(q["symbol"]) == suffix:
+                return q
+    return usable[0]
+
+
+def describe_listing(symbol: str, quote: dict | None) -> dict:
+    """Group, country and sector for a name that was added by ticker or ISIN."""
+    suffix = suffix_of(symbol)
+    kind = (quote or {}).get("type", "")
+    countries = {v: k for k, v in HOME_SUFFIX.items()}
+    if kind in ("ETF", "MUTUALFUND"):
+        group, country = "ETF", "XETRA" if suffix == ".DE" else suffix.strip(".") or "US"
+    elif suffix == "":
+        group, country = "US", "US"
+    else:
+        group, country = "EU", countries.get(suffix, "DE" if suffix in EURO_SUFFIXES else suffix.strip("."))
+    sector = (quote or {}).get("sector", "")
+    return {"group": group, "country": country, "sector": SECTOR_WORDS.get(sector, sector)}
+
+
+def company_name(text: str) -> tuple[str, str]:
+    """"Agilent Technologies, Inc. Common Stock" -> ("Agilent Technologies, Inc.", ""); the share class, if the
+    security has one, comes back as the second part."""
+    text = re.sub(r"\s+", " ", text or "").strip()
+    share_class = re.search(r"\bClass ([A-Z])\b", text)
+    cut = re.split(
+        r"\s+-\s+|\s+(?:Class [A-Z]\b|Common S|Ordinary S|American Deposit|Deposit[ao]ry|ADS\b|ADR\b|Shares of|Capital Stock|"
+        r"Subordinate Voting|Limited Voting|Units? Representing|Common Units|Registered Shares|New Common|Series [A-Z] Common|Trading under)",
+        text, maxsplit=1, flags=re.I)[0].strip(" ,")
+    cut = re.sub(r"\s+(Registered|Sponsored|Unsponsored|New York Registry|NY Registry)$", "", cut, flags=re.I)
+    half = len(cut) // 2
+    if len(cut) > 20 and cut[:half].strip().lower() == cut[half:].strip().lower():  # the source repeats some names
+        cut = cut[:half].strip()
+    return cut or text, share_class.group(1) if share_class else ""
+
+
+NOT_A_SHARE = re.compile(r"\b(warrants?|rights?|units?|preferred|preference|notes?|etns?|debentures?|bonds?|subordinated|contingent value|income shares)\b|%| due [A-Z][a-z]+ \d", re.I)
+
+
+def build_directory(nasdaq_text: str, other_text: str) -> list[list[str]]:
+    """Ticker and company name for every ordinary share and depositary share listed in the US, from the two
+    Nasdaq Trader symbol files. ETFs, test issues, warrants, units, rights, preferred shares and notes are left out."""
+    found: dict[str, tuple[str, str]] = {}
+
+    def add(symbol: str, security: str, etf: str, test: str) -> None:
+        symbol = (symbol or "").strip().upper()
+        security = security or ""
+        if not symbol or etf == "Y" or test == "Y" or not re.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?", symbol):
+            return
+        if NOT_A_SHARE.search(security) and not re.search(r"subordinate voting", security, re.I):
+            return
+        name, share_class = company_name(security)
+        if name:
+            found.setdefault(symbol.replace(".", "-"), (name, share_class))  # Yahoo writes BRK.B as BRK-B
+
+    for m in csv.DictReader(io.StringIO(nasdaq_text)):
+        add(m.get("Symbol"), m.get("Security Name") or m.get("Company Name"), m.get("ETF"), m.get("Test Issue"))
+    for m in csv.DictReader(io.StringIO(other_text)):
+        add(m.get("ACT Symbol"), m.get("Security Name") or m.get("Company Name"), m.get("ETF"), m.get("Test Issue"))
+    # the share class only matters where one company has several tickers
+    shared: dict[str, int] = {}
+    for name, _ in found.values():
+        shared[name] = shared.get(name, 0) + 1
+    return [[symbol, name + (f" (Class {share_class})" if share_class and shared[name] > 1 else "")] for symbol, (name, share_class) in sorted(found.items())]
 
 
 def price_stats(close: pd.Series) -> dict | None:
@@ -522,15 +646,156 @@ def update_fx(market: dict) -> None:
     usd = prefer_new(old, rates["USD"].dropna())
     market["series"]["eurusd"] = to_pairs(usd, 4)
     latest = {}
-    for code in FX_CODES:
-        if code in rates and rates[code].notna().any():
-            latest[code] = round(float(rates[code].dropna().iloc[-1]), 5)
-    market["fx"] = {"date": day(rates["USD"].dropna().index[-1]), "base": "EUR", "rates": latest}
+    newest = rates["USD"].dropna().index[-1]
+    for code in rates.columns:
+        known = rates[code].dropna()
+        # a currency the ECB stopped quoting (the rouble, for one) keeps old rows in the file: leave it out
+        if len(known) and (newest - known.index[-1]).days <= 10:
+            latest[code] = round(float(known.iloc[-1]), 5)
+    market["fx"] = {"date": day(newest), "base": "EUR", "rates": latest}
     report("fx", label, True, market["fx"]["date"], f"{len(latest)} currencies")
 
 
-def read_universe_lists() -> list[dict]:
-    """The S&P 500 members plus the hand-kept list in config/universe.csv."""
+def read_config_rows() -> list[dict]:
+    """config/universe.csv: every name beyond the S&P 500. A row needs a symbol or an ISIN; the rest can be empty
+    and is filled in by resolve_config_rows()."""
+    rows = []
+    with (CONFIG / "universe.csv").open(newline="", encoding="utf-8") as handle:
+        lines = list(csv.reader(handle))
+    # a file written before the ISIN and currency columns existed has a shorter first line: read it by position
+    header = [h.strip() for h in lines[0]] if lines else []
+    columns = header + CONFIG_COLUMNS[len(header):] if header == CONFIG_COLUMNS[:len(header)] else header
+    for line in lines[1:]:
+        m = dict(zip(columns, line))
+        row = {column: (m.get(column) or "").strip() for column in CONFIG_COLUMNS}
+        if (row["symbol"] or row["isin"]) and not row["symbol"].startswith("#"):
+            rows.append(row)
+    return rows
+
+
+def write_config_rows(rows: list[dict]) -> None:
+    with (CONFIG / "universe.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(CONFIG_COLUMNS)
+        for row in rows:
+            writer.writerow([row.get(column, "") for column in CONFIG_COLUMNS])
+
+
+def yahoo_search(query: str) -> list[dict] | None:
+    """The listings Yahoo Finance knows for a ticker, a name or an ISIN, most relevant first.
+    An empty list means Yahoo knows none; None means the question could not be asked."""
+    quotes = None
+    try:
+        import yfinance as yf
+
+        try:
+            quotes = yf.Search(query, max_results=15, news_count=0).quotes
+        except TypeError:  # an older yfinance without those options
+            quotes = yf.Search(query).quotes
+    except Exception as exc:  # noqa: BLE001
+        log(f"  Yahoo search for {query} through yfinance failed: {exc}")
+    if quotes is None:
+        try:
+            answer = requests.get(YAHOO_SEARCH, params={"q": query, "quotesCount": 15, "newsCount": 0}, headers=HEADERS, timeout=20)
+            answer.raise_for_status()
+            quotes = answer.json().get("quotes", [])
+        except Exception as exc:  # noqa: BLE001
+            log(f"  Yahoo search for {query} failed: {exc}")
+            return None
+    return [
+        {"symbol": str(q.get("symbol") or ""), "name": str(q.get("longname") or q.get("shortname") or ""), "type": str(q.get("quoteType") or "").upper(),
+         "exchange": str(q.get("exchange") or ""), "sector": str(q.get("sectorDisp") or q.get("sector") or "")}
+        for q in (quotes or []) if q.get("symbol")
+    ]
+
+
+def yahoo_currency(symbol: str) -> str:
+    """The currency Yahoo quotes a symbol in, or nothing when it cannot be told."""
+    try:
+        import yfinance as yf
+
+        return str(yf.Ticker(symbol).fast_info["currency"] or "")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def is_sparse(row: dict) -> bool:
+    """A row that was added with only a ticker or only an ISIN and still waits for its details."""
+    return not (row["symbol"] and row["name"] and row["group"])
+
+
+def resolve_config_rows(rows: list[dict], search=None, currency=None) -> tuple[list[dict], dict]:
+    """Fills in rows that were added with only a ticker or only an ISIN. Returns the rows to keep and what happened:
+      not_found    what Yahoo does not know, with listings whose ticker comes close: these rows are dropped
+      unconfirmed  tickers the search did not return: they stay only if prices come back for them
+      waiting      what could not be looked up because the search did not answer: tried again next time"""
+    search = search or yahoo_search
+    currency = currency or yahoo_currency
+    by_symbol = {row["symbol"]: row for row in rows if row["symbol"]}
+    outcome = {"not_found": {}, "unconfirmed": [], "waiting": []}
+    keep = []
+    for row in rows:
+        if not is_sparse(row):
+            keep.append(row)
+            continue
+        asked = row["symbol"] or row["isin"]
+        quotes = search(asked)
+        if quotes is None:
+            outcome["waiting"].append(asked)
+            keep.append(row)
+            continue
+        if row["symbol"]:
+            quote = next((q for q in quotes if q["symbol"].upper() == row["symbol"].upper()), None)
+            if quote is None and not row["name"]:
+                # perhaps a ticker typed without its exchange ending: say which listings come close
+                near = [q["symbol"] for q in quotes if q["symbol"].upper().split(".")[0] == row["symbol"].upper().split(".")[0]]
+                outcome["unconfirmed"].append(row["symbol"])
+                outcome["not_found"][row["symbol"]] = near[:5]  # struck from this list again if prices come back
+                keep.append(row)
+                continue
+        else:
+            quote = choose_listing(quotes, row["isin"])
+            if quote is None:
+                outcome["not_found"][row["isin"]] = []
+                continue
+            listed = by_symbol.get(quote["symbol"])
+            if listed is not None:
+                # the same security is on the list already under its ticker: note the ISIN there
+                listed["isin"] = listed["isin"] or row["isin"]
+                continue
+            row["symbol"] = quote["symbol"]
+            by_symbol[row["symbol"]] = row
+        described = describe_listing(row["symbol"], quote)
+        row["name"] = row["name"] or (quote or {}).get("name", "")
+        row["group"] = row["group"] or (described["group"] if (quote or row["name"]) else "")
+        row["sector"] = row["sector"] or described["sector"]
+        row["country"] = row["country"] or described["country"]
+        if quote and not row["currency"]:
+            quoted = currency(row["symbol"])
+            if quoted and quoted != currency_of(row["symbol"]):
+                row["currency"] = quoted  # only written down where the exchange ending would give the wrong one
+        keep.append(row)
+    return keep, outcome
+
+
+def settle_unconfirmed(rows: list[dict], outcome: dict, priced: set[str]) -> list[dict]:
+    """Once the prices are in: a ticker the search did not know stays if Yahoo has prices for it, and goes otherwise."""
+    keep = []
+    for row in rows:
+        if row["symbol"] in outcome["unconfirmed"]:
+            if row["symbol"] not in priced:
+                continue
+            outcome["not_found"].pop(row["symbol"], None)
+            described = describe_listing(row["symbol"], None)
+            row["name"] = row["name"] or row["symbol"]
+            row["group"] = row["group"] or described["group"]
+            row["country"] = row["country"] or described["country"]
+        keep.append(row)
+    return keep
+
+
+def read_universe_lists(config_rows: list[dict]) -> list[dict]:
+    """The S&P 500 members plus the names in config/universe.csv."""
     try:
         text = fetch(SP500_LIST).decode("utf-8-sig")
         members = list(csv.DictReader(io.StringIO(text)))
@@ -543,13 +808,18 @@ def read_universe_lists() -> list[dict]:
     for m in members:
         symbol = m["Symbol"].strip().upper().replace(".", "-")  # Yahoo writes BRK.B as BRK-B
         if symbol:
-            rows.append({"s": symbol, "n": m.get("Security", symbol).strip(), "g": "US", "sec": m.get("GICS Sector", "").strip(), "x": "US", "sp": 1})
-    seen = {r["s"] for r in rows}
-    for m in csv.DictReader((CONFIG / "universe.csv").open(newline="", encoding="utf-8")):
-        symbol = (m.get("symbol") or "").strip()
-        if symbol and not symbol.startswith("#") and symbol not in seen:
-            seen.add(symbol)
-            rows.append({"s": symbol, "n": m["name"].strip(), "g": m["group"].strip(), "sec": m["sector"].strip(), "x": m["country"].strip(), "sp": 0})
+            rows.append({"s": symbol, "n": m.get("Security", symbol).strip(), "g": "US", "sec": m.get("GICS Sector", "").strip(), "x": "US", "sp": 1, "isin": "", "cur": ""})
+    seen = {r["s"]: r for r in rows}
+    for m in config_rows:
+        symbol = m["symbol"]
+        if not symbol:
+            continue  # an ISIN that could not be matched to a listing yet
+        if symbol in seen:
+            seen[symbol]["isin"] = seen[symbol]["isin"] or m["isin"]
+            continue
+        row = {"s": symbol, "n": m["name"] or symbol, "g": m["group"] or ("US" if suffix_of(symbol) == "" else "EU"), "sec": m["sector"], "x": m["country"], "sp": 0, "isin": m["isin"], "cur": m["currency"]}
+        seen[symbol] = row
+        rows.append(row)
     return rows
 
 
@@ -558,14 +828,25 @@ def update_universe(market: dict) -> None:
     path = DATA / "universe.json"
     previous = read_json(path)
     before = {r["s"]: r for r in previous.get("rows", [])}
+    outcome = {"not_found": {}, "unconfirmed": [], "waiting": []}
     try:
-        wanted = read_universe_lists()
+        config_rows = read_config_rows()
+        as_read = json.dumps(config_rows)
+        if any(is_sparse(row) for row in config_rows):
+            # names added with only a ticker or an ISIN: look them up once and write the result back
+            config_rows, outcome = resolve_config_rows(config_rows)
+        wanted = read_universe_lists(config_rows)
         closes = yahoo_closes([r["s"] for r in wanted])
         if len(closes) < 0.5 * len(wanted):
             raise RuntimeError(f"only {len(closes)} of {len(wanted)} symbols answered")
+        config_rows = settle_unconfirmed(config_rows, outcome, set(closes))
+        wanted = [r for r in wanted if r["s"] not in outcome["not_found"]]
+        if json.dumps(config_rows) != as_read:
+            write_config_rows(config_rows)
     except Exception as exc:  # noqa: BLE001
         report("universe", label, False, previous.get("asof"), f"{exc}; kept what was there")
         return
+    LOOKUPS.update(not_found=outcome["not_found"], waiting=outcome["waiting"])
     newest = max(s.index[-1] for s in closes.values())
     rows, missing = [], []
     for item in wanted:
@@ -575,7 +856,11 @@ def update_universe(market: dict) -> None:
             if item["s"] in before:  # keep the last known figures; their date shows how old they are
                 rows.append({**before[item["s"]], "old": 1})
             continue
-        row = {**stats, "s": item["s"], "n": item["n"], "g": item["g"], "sec": item["sec"], "x": item["x"], "cur": currency_of(item["s"])}
+        row = {**stats, "s": item["s"], "n": item["n"], "g": item["g"], "sec": item["sec"], "x": item["x"], "cur": item["cur"] or currency_of(item["s"])}
+        if item["sp"]:
+            row["sp"] = 1  # a member of the S&P 500: counted in the breadth chart and the sector table
+        if item["isin"]:
+            row["isin"] = item["isin"]
         if (newest - pd.Timestamp(stats["date"])).days > 7:
             row["old"] = 1  # no recent close: halted, renamed or delisted
         rows.append(row)
@@ -589,12 +874,32 @@ def update_universe(market: dict) -> None:
     note = f"{len(rows) - len([r for r in rows if r.get('old')])} of {len(wanted)} names current"
     if missing:
         note += "; no data for " + ", ".join(missing[:25]) + (" …" if len(missing) > 25 else "")
+    if outcome["not_found"]:
+        note += "; not found on Yahoo Finance and left out: " + ", ".join(list(outcome["not_found"])[:25])
+    if outcome["waiting"]:
+        note += "; could not be looked up this time: " + ", ".join(outcome["waiting"][:25])
     report("universe", label, True, day(newest), note)
+
+
+def update_directory() -> None:
+    """Names and tickers of all US-listed shares, so that the page can find a ticker from a company name."""
+    label = "Directory of US-listed shares (Nasdaq Trader lists)"
+    path = DATA / "directory.json"
+    previous = read_json(path)
+    try:
+        rows = build_directory(fetch(NASDAQ_LISTED).decode("utf-8-sig"), fetch(OTHER_LISTED).decode("utf-8-sig"))
+        if len(rows) < 3000:
+            raise ValueError(f"only {len(rows)} names")
+        if rows != previous.get("rows"):
+            write_json(path, {"asof": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"), "rows": rows})
+        report("directory", label, True, None, f"{len(rows):,} names")
+    except Exception as exc:  # noqa: BLE001
+        report("directory", label, False, previous.get("asof"), f"{exc}; kept what was there")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--skip", default="", help="comma-separated sources to leave out: vix, spx, vix3m, stress, yahoo, fx, universe")
+    parser.add_argument("--skip", default="", help="comma-separated sources to leave out: vix, spx, vix3m, stress, yahoo, fx, universe, directory")
     args = parser.parse_args()
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     DATA.mkdir(exist_ok=True)
@@ -627,10 +932,14 @@ def main() -> int:
     step("yahoo", lambda: update_yahoo_series(market))
     step("fx", lambda: update_fx(market))
     step("universe", lambda: update_universe(market))
+    step("directory", update_directory)
 
     write_json(DATA / "market.json", market)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    write_json(DATA / "meta.json", {"updated": stamp, "sources": REPORT})
+    meta = {"updated": stamp, "sources": REPORT}
+    if LOOKUPS["not_found"] or LOOKUPS["waiting"]:
+        meta["lookups"] = LOOKUPS  # what became of names that were asked for; scripts/request_names.py reads it for its answers
+    write_json(DATA / "meta.json", meta)
     failed = [r["id"] for r in REPORT if not r["ok"]]
     log(f"done at {stamp}; " + (f"failed: {', '.join(failed)}" if failed else "every source answered"))
     # the job only counts as failed when nothing at all could be read

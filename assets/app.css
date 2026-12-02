@@ -180,3 +180,47 @@
 .vx-scroll { position: relative; }
 .tb-filters .vx-seg { min-width: 0; max-width: 100%; }
 .tb-filters .dash-select { min-width: 0; text-overflow: ellipsis; }
+
+/* names that fit what is typed, listed under the name field */
+.tb-field > label > span { font-size: var(--vx-cap); color: var(--color-fg-muted); }
+.tb-suggest { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); }
+.tb-suggest[hidden] { display: none; }
+.tb-pick {
+  appearance: none;
+  display: grid;
+  grid-template-columns: minmax(4.6em, auto) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-line);
+  background: none;
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--vx-cap);
+  text-align: left;
+  cursor: pointer;
+}
+.tb-pick:last-child { border-bottom: 0; }
+.tb-pick:hover, .tb-pick:focus-visible, .tb-pick[aria-pressed='true'] { background: var(--color-panel); }
+.tb-pick:focus-visible { outline: 2px solid var(--vx-c0); outline-offset: -2px; }
+.tb-pick b { font-weight: var(--vx-med); }
+.tb-pick[aria-pressed='true'] b::before { content: '✓ '; }
+.tb-pick-name { overflow-wrap: anywhere; }
+.tb-pick-state { color: var(--color-fg-muted); white-space: nowrap; }
+.tb-pick-more { margin: 0; padding: 6px 10px; font-size: var(--vx-cap); color: var(--color-fg-muted); }
+
+/* the note on names the daily update does not fetch yet */
+.tb-ask { margin-top: var(--cds-gap-md); padding: var(--cds-pad-md); border: 1px solid var(--color-warn); border-radius: var(--cds-radius); }
+.tb-ask:empty { display: none; }
+.tb-ask p { margin: 0; max-width: 96ch; }
+.tb-ask b { font-weight: var(--vx-med); }
+.tb-ask .tb-actions, .tb-ask .tb-actions ~ p { margin-top: var(--cds-gap-sm); }
+.tb-ask-wait .tb-btn { margin-left: 4px; padding: 3px 10px; }
+.vx a.tb-btn { display: inline-block; text-decoration: none; }
+.vx a.tb-primary { color: var(--color-bg); }
+.tb-check .tb-link { display: block; margin: 4px 0 0; text-align: left; white-space: normal; max-width: 280px; }
+@container (max-width: 520px) {
+  .tb-pick { grid-template-columns: minmax(4.6em, auto) minmax(0, 1fr); }
+  .tb-pick-state { grid-column: 2; }
+}

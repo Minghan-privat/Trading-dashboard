@@ -1,27 +1,43 @@
 name: Update market data
 
 # Runs after the US close has settled (05:30 UTC, Tuesday to Saturday, for Monday to Friday closes),
-# whenever the job itself changes, and on demand from the Actions tab.
+# whenever the job itself or the list of names changes, on demand from the Actions tab, and when the
+# repository's owner opens an issue titled "Price feed: ..." to add names to the price feed (the
+# dashboard writes that issue; see scripts/request_names.py). Issues from anyone else start nothing.
 on:
   schedule:
     - cron: '30 5 * * 2-6'
   workflow_dispatch:
+    inputs:
+      add:
+        description: 'Tickers or ISINs to add to the price feed, separated by commas (optional)'
+        required: false
+        default: ''
   push:
     branches: [main]
     paths:
       - 'scripts/**'
       - 'config/**'
       - '.github/workflows/update-data.yml'
+  issues:
+    types: [opened]
 
 permissions:
   contents: write
+  issues: write
 
+# One update at a time. An issue that is not a request from the owner gets a group of its own,
+# so that it can never push a waiting update out of the queue.
 concurrency:
-  group: update-data
+  group: ${{ (github.event_name != 'issues' || (github.event.issue.author_association == 'OWNER' && startsWith(github.event.issue.title, 'Price feed:'))) && 'update-data' || format('not-a-request-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
   update:
+    # an issue only counts when the owner of the repository opened it and it is a price-feed request
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.author_association == 'OWNER' && startsWith(github.event.issue.title, 'Price feed:'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -38,6 +54,23 @@ jobs:
       - name: Install what the job needs
         run: pip install -r scripts/requirements.txt
 
+      # Every run answers all requests that are still open, so none is lost when several arrive at once.
+      - name: Collect the open requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --author "$GITHUB_REPOSITORY_OWNER" \
+            --json number,title,author --limit 100 > "$RUNNER_TEMP/requests.json" \
+            || echo "[]" > "$RUNNER_TEMP/requests.json"
+
+      # Titles and typed text reach the script through files and the environment and are only ever read as data.
+      - name: Add the requested names
+        env:
+          REQUEST_TEXT: ${{ inputs.add }}
+          EVENT_NUMBER: ${{ github.event.issue.number }}
+          EVENT_TITLE: ${{ github.event.issue.title }}
+        run: python scripts/request_names.py --issues "$RUNNER_TEMP/requests.json" --owner "$GITHUB_REPOSITORY_OWNER"
+
       - name: Fetch the data
         run: python scripts/fetch_data.py
 
@@ -49,7 +82,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data config
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else
@@ -68,3 +101,17 @@ jobs:
           else
             git push origin HEAD:refs/heads/gh-pages
           fi
+
+      # Only reached when the update went through; otherwise the requests stay open for the next run.
+      - name: Answer the requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/request_names.py --report "$RUNNER_TEMP/replies" | tee -a "$GITHUB_STEP_SUMMARY"
+          for file in "$RUNNER_TEMP"/replies/*.md; do
+            [ -e "$file" ] || continue
+            number="$(basename "$file" .md)"
+            case "$number" in ''|*[!0-9]*) continue ;; esac
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file "$file"
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY"
+          done

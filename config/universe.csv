@@ -1,239 +1,239 @@
-symbol,name,group,sector,country
-SAP.DE,SAP,EU,Information Technology,DE
-SIE.DE,Siemens,EU,Industrials,DE
-ALV.DE,Allianz,EU,Financials,DE
-DTE.DE,Deutsche Telekom,EU,Communication Services,DE
-MUV2.DE,Munich Re,EU,Financials,DE
-MBG.DE,Mercedes-Benz Group,EU,Consumer Discretionary,DE
-BMW.DE,BMW,EU,Consumer Discretionary,DE
-VOW3.DE,Volkswagen (preference shares),EU,Consumer Discretionary,DE
-BAS.DE,BASF,EU,Materials,DE
-BAYN.DE,Bayer,EU,Health Care,DE
-IFX.DE,Infineon Technologies,EU,Information Technology,DE
-DHL.DE,DHL Group,EU,Industrials,DE
-DB1.DE,Deutsche Börse,EU,Financials,DE
-DBK.DE,Deutsche Bank,EU,Financials,DE
-CBK.DE,Commerzbank,EU,Financials,DE
-RWE.DE,RWE,EU,Utilities,DE
-EOAN.DE,E.ON,EU,Utilities,DE
-ADS.DE,adidas,EU,Consumer Discretionary,DE
-HEN3.DE,Henkel (preference shares),EU,Consumer Staples,DE
-BEI.DE,Beiersdorf,EU,Consumer Staples,DE
-MRK.DE,Merck KGaA,EU,Health Care,DE
-SHL.DE,Siemens Healthineers,EU,Health Care,DE
-ENR.DE,Siemens Energy,EU,Industrials,DE
-HEI.DE,Heidelberg Materials,EU,Materials,DE
-RHM.DE,Rheinmetall,EU,Industrials,DE
-MTX.DE,MTU Aero Engines,EU,Industrials,DE
-SY1.DE,Symrise,EU,Materials,DE
-VNA.DE,Vonovia,EU,Real Estate,DE
-HNR1.DE,Hannover Rück,EU,Financials,DE
-FRE.DE,Fresenius,EU,Health Care,DE
-FME.DE,Fresenius Medical Care,EU,Health Care,DE
-CON.DE,Continental,EU,Consumer Discretionary,DE
-DTG.DE,Daimler Truck,EU,Industrials,DE
-P911.DE,Porsche AG,EU,Consumer Discretionary,DE
-QIA.DE,Qiagen,EU,Health Care,DE
-BNR.DE,Brenntag,EU,Industrials,DE
-ZAL.DE,Zalando,EU,Consumer Discretionary,DE
-G1A.DE,GEA Group,EU,Industrials,DE
-TKA.DE,thyssenkrupp,EU,Materials,DE
-LHA.DE,Lufthansa,EU,Industrials,DE
-PUM.DE,Puma,EU,Consumer Discretionary,DE
-MC.PA,LVMH,EU,Consumer Discretionary,FR
-OR.PA,L'Oréal,EU,Consumer Staples,FR
-TTE.PA,TotalEnergies,EU,Energy,FR
-SAN.PA,Sanofi,EU,Health Care,FR
-AI.PA,Air Liquide,EU,Materials,FR
-SU.PA,Schneider Electric,EU,Industrials,FR
-AIR.PA,Airbus,EU,Industrials,FR
-BNP.PA,BNP Paribas,EU,Financials,FR
-CS.PA,AXA,EU,Financials,FR
-RMS.PA,Hermès,EU,Consumer Discretionary,FR
-EL.PA,EssilorLuxottica,EU,Health Care,FR
-SAF.PA,Safran,EU,Industrials,FR
-DG.PA,Vinci,EU,Industrials,FR
-KER.PA,Kering,EU,Consumer Discretionary,FR
-BN.PA,Danone,EU,Consumer Staples,FR
-CAP.PA,Capgemini,EU,Information Technology,FR
-SGO.PA,Saint-Gobain,EU,Industrials,FR
-ACA.PA,Crédit Agricole,EU,Financials,FR
-GLE.PA,Société Générale,EU,Financials,FR
-ENGI.PA,Engie,EU,Utilities,FR
-ORA.PA,Orange,EU,Communication Services,FR
-RI.PA,Pernod Ricard,EU,Consumer Staples,FR
-DSY.PA,Dassault Systèmes,EU,Information Technology,FR
-LR.PA,Legrand,EU,Industrials,FR
-ML.PA,Michelin,EU,Consumer Discretionary,FR
-HO.PA,Thales,EU,Industrials,FR
-PUB.PA,Publicis Groupe,EU,Communication Services,FR
-VIE.PA,Veolia,EU,Utilities,FR
-ASML.AS,ASML Holding,EU,Information Technology,NL
-INGA.AS,ING Group,EU,Financials,NL
-AD.AS,Ahold Delhaize,EU,Consumer Staples,NL
-PRX.AS,Prosus,EU,Consumer Discretionary,NL
-ADYEN.AS,Adyen,EU,Financials,NL
-WKL.AS,Wolters Kluwer,EU,Industrials,NL
-HEIA.AS,Heineken,EU,Consumer Staples,NL
-PHIA.AS,Philips,EU,Health Care,NL
-UNA.AS,Unilever,EU,Consumer Staples,NL
-ASM.AS,ASM International,EU,Information Technology,NL
-UMG.AS,Universal Music Group,EU,Communication Services,NL
-SHELL.AS,Shell,EU,Energy,NL
-REN.AS,RELX,EU,Industrials,NL
-IBE.MC,Iberdrola,EU,Utilities,ES
-SAN.MC,Banco Santander,EU,Financials,ES
-ITX.MC,Inditex,EU,Consumer Discretionary,ES
-BBVA.MC,BBVA,EU,Financials,ES
-TEF.MC,Telefónica,EU,Communication Services,ES
-CABK.MC,CaixaBank,EU,Financials,ES
-AMS.MC,Amadeus IT Group,EU,Consumer Discretionary,ES
-AENA.MC,Aena,EU,Industrials,ES
-REP.MC,Repsol,EU,Energy,ES
-CLNX.MC,Cellnex Telecom,EU,Communication Services,ES
-ENEL.MI,Enel,EU,Utilities,IT
-ISP.MI,Intesa Sanpaolo,EU,Financials,IT
-UCG.MI,UniCredit,EU,Financials,IT
-ENI.MI,Eni,EU,Energy,IT
-RACE.MI,Ferrari,EU,Consumer Discretionary,IT
-STLAM.MI,Stellantis,EU,Consumer Discretionary,IT
-G.MI,Generali,EU,Financials,IT
-LDO.MI,Leonardo,EU,Industrials,IT
-PRY.MI,Prysmian,EU,Industrials,IT
-MONC.MI,Moncler,EU,Consumer Discretionary,IT
-ABI.BR,Anheuser-Busch InBev,EU,Consumer Staples,BE
-KBC.BR,KBC Group,EU,Financials,BE
-UCB.BR,UCB,EU,Health Care,BE
-NOKIA.HE,Nokia,EU,Information Technology,FI
-KNEBV.HE,Kone,EU,Industrials,FI
-NDA-FI.HE,Nordea,EU,Financials,FI
-SAMPO.HE,Sampo,EU,Financials,FI
-NESTE.HE,Neste,EU,Energy,FI
-UPM.HE,UPM-Kymmene,EU,Materials,FI
-RYA.IR,Ryanair,EU,Industrials,IE
-KRZ.IR,Kerry Group,EU,Consumer Staples,IE
-EBS.VI,Erste Group,EU,Financials,AT
-OMV.VI,OMV,EU,Energy,AT
-VER.VI,Verbund,EU,Utilities,AT
-EDP.LS,EDP,EU,Utilities,PT
-GALP.LS,Galp Energia,EU,Energy,PT
-JMT.LS,Jerónimo Martins,EU,Consumer Staples,PT
-NESN.SW,Nestlé,EU,Consumer Staples,CH
-ROG.SW,Roche,EU,Health Care,CH
-NOVN.SW,Novartis,EU,Health Care,CH
-UBSG.SW,UBS Group,EU,Financials,CH
-ZURN.SW,Zurich Insurance,EU,Financials,CH
-ABBN.SW,ABB,EU,Industrials,CH
-CFR.SW,Richemont,EU,Consumer Discretionary,CH
-SIKA.SW,Sika,EU,Materials,CH
-LONN.SW,Lonza,EU,Health Care,CH
-GIVN.SW,Givaudan,EU,Materials,CH
-HOLN.SW,Holcim,EU,Materials,CH
-SREN.SW,Swiss Re,EU,Financials,CH
-ALC.SW,Alcon,EU,Health Care,CH
-PGHN.SW,Partners Group,EU,Financials,CH
-GEBN.SW,Geberit,EU,Industrials,CH
-SCMN.SW,Swisscom,EU,Communication Services,CH
-LOGN.SW,Logitech,EU,Information Technology,CH
-SLHN.SW,Swiss Life,EU,Financials,CH
-AZN.L,AstraZeneca,EU,Health Care,GB
-HSBA.L,HSBC,EU,Financials,GB
-BP.L,BP,EU,Energy,GB
-GSK.L,GSK,EU,Health Care,GB
-RIO.L,Rio Tinto,EU,Materials,GB
-DGE.L,Diageo,EU,Consumer Staples,GB
-BATS.L,British American Tobacco,EU,Consumer Staples,GB
-LSEG.L,London Stock Exchange Group,EU,Financials,GB
-RR.L,Rolls-Royce Holdings,EU,Industrials,GB
-BA.L,BAE Systems,EU,Industrials,GB
-NG.L,National Grid,EU,Utilities,GB
-LLOY.L,Lloyds Banking Group,EU,Financials,GB
-BARC.L,Barclays,EU,Financials,GB
-GLEN.L,Glencore,EU,Materials,GB
-CPG.L,Compass Group,EU,Consumer Discretionary,GB
-AAL.L,Anglo American,EU,Materials,GB
-TSCO.L,Tesco,EU,Consumer Staples,GB
-VOD.L,Vodafone,EU,Communication Services,GB
-PRU.L,Prudential,EU,Financials,GB
-NWG.L,NatWest Group,EU,Financials,GB
-EXPN.L,Experian,EU,Industrials,GB
-III.L,3i Group,EU,Financials,GB
-RKT.L,Reckitt,EU,Consumer Staples,GB
-HLN.L,Haleon,EU,Consumer Staples,GB
-STAN.L,Standard Chartered,EU,Financials,GB
-IMB.L,Imperial Brands,EU,Consumer Staples,GB
-SSE.L,SSE,EU,Utilities,GB
-ANTO.L,Antofagasta,EU,Materials,GB
-NOVO-B.CO,Novo Nordisk,EU,Health Care,DK
-MAERSK-B.CO,A.P. Møller-Mærsk,EU,Industrials,DK
-DSV.CO,DSV,EU,Industrials,DK
-VWS.CO,Vestas Wind Systems,EU,Industrials,DK
-CARL-B.CO,Carlsberg,EU,Consumer Staples,DK
-ORSTED.CO,Ørsted,EU,Utilities,DK
-DANSKE.CO,Danske Bank,EU,Financials,DK
-NSIS-B.CO,Novonesis,EU,Materials,DK
-COLO-B.CO,Coloplast,EU,Health Care,DK
-GMAB.CO,Genmab,EU,Health Care,DK
-PNDORA.CO,Pandora,EU,Consumer Discretionary,DK
-ATCO-A.ST,Atlas Copco,EU,Industrials,SE
-INVE-B.ST,Investor AB,EU,Financials,SE
-VOLV-B.ST,Volvo,EU,Industrials,SE
-ERIC-B.ST,Ericsson,EU,Information Technology,SE
-SAND.ST,Sandvik,EU,Industrials,SE
-ASSA-B.ST,Assa Abloy,EU,Industrials,SE
-HM-B.ST,H&M,EU,Consumer Discretionary,SE
-SEB-A.ST,SEB,EU,Financials,SE
-SWED-A.ST,Swedbank,EU,Financials,SE
-EVO.ST,Evolution,EU,Consumer Discretionary,SE
-HEXA-B.ST,Hexagon,EU,Information Technology,SE
-ESSITY-B.ST,Essity,EU,Consumer Staples,SE
-EQT.ST,EQT,EU,Financials,SE
-SAAB-B.ST,Saab,EU,Industrials,SE
-ALFA.ST,Alfa Laval,EU,Industrials,SE
-SHB-A.ST,Handelsbanken,EU,Financials,SE
-TELIA.ST,Telia Company,EU,Communication Services,SE
-EQNR.OL,Equinor,EU,Energy,NO
-DNB.OL,DNB Bank,EU,Financials,NO
-NHY.OL,Norsk Hydro,EU,Materials,NO
-MOWI.OL,Mowi,EU,Consumer Staples,NO
-TEL.OL,Telenor,EU,Communication Services,NO
-KOG.OL,Kongsberg Gruppen,EU,Industrials,NO
-YAR.OL,Yara International,EU,Materials,NO
-ORK.OL,Orkla,EU,Consumer Staples,NO
-EUNL.DE,iShares Core MSCI World (Acc),ETF,World equity,XETRA
-XDWD.DE,Xtrackers MSCI World 1C,ETF,World equity,XETRA
-VWCE.DE,Vanguard FTSE All-World (Acc),ETF,World equity,XETRA
-VGWL.DE,Vanguard FTSE All-World (Dist),ETF,World equity,XETRA
-IUSQ.DE,iShares MSCI ACWI (Acc),ETF,World equity,XETRA
-SXR8.DE,iShares Core S&P 500 (Acc),ETF,US equity,XETRA
-VUSA.DE,Vanguard S&P 500 (Dist),ETF,US equity,XETRA
-SXRV.DE,iShares Nasdaq 100 (Acc),ETF,US equity,XETRA
-EXXT.DE,iShares Nasdaq-100 (DE),ETF,US equity,XETRA
-ZPRR.DE,SPDR Russell 2000 US Small Cap,ETF,Small caps,XETRA
-ZPRV.DE,SPDR MSCI USA Small Cap Value Weighted,ETF,Small caps,XETRA
-IUSN.DE,iShares MSCI World Small Cap,ETF,Small caps,XETRA
-EXSA.DE,iShares STOXX Europe 600 (DE),ETF,Europe equity,XETRA
-EUNK.DE,iShares Core MSCI Europe (Acc),ETF,Europe equity,XETRA
-SXRT.DE,iShares Core EURO STOXX 50 (Acc),ETF,Europe equity,XETRA
-EXS1.DE,iShares Core DAX (DE),ETF,Europe equity,XETRA
-IS3N.DE,iShares Core MSCI EM IMI (Acc),ETF,Emerging markets,XETRA
-XMME.DE,Xtrackers MSCI Emerging Markets 1C,ETF,Emerging markets,XETRA
-EUNN.DE,iShares Core MSCI Japan IMI (Acc),ETF,Japan equity,XETRA
-QDVE.DE,iShares S&P 500 Information Technology Sector,ETF,Sector or theme,XETRA
-QDVG.DE,iShares S&P 500 Health Care Sector,ETF,Sector or theme,XETRA
-QDVH.DE,iShares S&P 500 Financials Sector,ETF,Sector or theme,XETRA
-VVSM.DE,VanEck Semiconductor,ETF,Sector or theme,XETRA
-DFEN.DE,VanEck Defense,ETF,Sector or theme,XETRA
-XAIX.DE,Xtrackers Artificial Intelligence & Big Data,ETF,Sector or theme,XETRA
-2B76.DE,iShares Automation & Robotics,ETF,Sector or theme,XETRA
-IQQH.DE,iShares Global Clean Energy,ETF,Sector or theme,XETRA
-IS3R.DE,iShares Edge MSCI World Momentum Factor,ETF,Factor,XETRA
-IS3Q.DE,iShares Edge MSCI World Quality Factor,ETF,Factor,XETRA
-IS3S.DE,iShares Edge MSCI World Value Factor,ETF,Factor,XETRA
-VGWD.DE,Vanguard FTSE All-World High Dividend Yield (Dist),ETF,Dividend,XETRA
-ISPA.DE,iShares STOXX Global Select Dividend 100 (DE),ETF,Dividend,XETRA
-4GLD.DE,Xetra-Gold,ETF,Gold,XETRA
-^NDX,Nasdaq-100,IDX,Index,US
-^RUT,Russell 2000,IDX,Index,US
-^STOXX,STOXX Europe 600,IDX,Index,EU
-^GDAXI,DAX,IDX,Index,DE
+symbol,name,group,sector,country,isin,currency
+SAP.DE,SAP,EU,Information Technology,DE,,
+SIE.DE,Siemens,EU,Industrials,DE,,
+ALV.DE,Allianz,EU,Financials,DE,,
+DTE.DE,Deutsche Telekom,EU,Communication Services,DE,,
+MUV2.DE,Munich Re,EU,Financials,DE,,
+MBG.DE,Mercedes-Benz Group,EU,Consumer Discretionary,DE,,
+BMW.DE,BMW,EU,Consumer Discretionary,DE,,
+VOW3.DE,Volkswagen (preference shares),EU,Consumer Discretionary,DE,,
+BAS.DE,BASF,EU,Materials,DE,,
+BAYN.DE,Bayer,EU,Health Care,DE,,
+IFX.DE,Infineon Technologies,EU,Information Technology,DE,,
+DHL.DE,DHL Group,EU,Industrials,DE,,
+DB1.DE,Deutsche Börse,EU,Financials,DE,,
+DBK.DE,Deutsche Bank,EU,Financials,DE,,
+CBK.DE,Commerzbank,EU,Financials,DE,,
+RWE.DE,RWE,EU,Utilities,DE,,
+EOAN.DE,E.ON,EU,Utilities,DE,,
+ADS.DE,adidas,EU,Consumer Discretionary,DE,,
+HEN3.DE,Henkel (preference shares),EU,Consumer Staples,DE,,
+BEI.DE,Beiersdorf,EU,Consumer Staples,DE,,
+MRK.DE,Merck KGaA,EU,Health Care,DE,,
+SHL.DE,Siemens Healthineers,EU,Health Care,DE,,
+ENR.DE,Siemens Energy,EU,Industrials,DE,,
+HEI.DE,Heidelberg Materials,EU,Materials,DE,,
+RHM.DE,Rheinmetall,EU,Industrials,DE,,
+MTX.DE,MTU Aero Engines,EU,Industrials,DE,,
+SY1.DE,Symrise,EU,Materials,DE,,
+VNA.DE,Vonovia,EU,Real Estate,DE,,
+HNR1.DE,Hannover Rück,EU,Financials,DE,,
+FRE.DE,Fresenius,EU,Health Care,DE,,
+FME.DE,Fresenius Medical Care,EU,Health Care,DE,,
+CON.DE,Continental,EU,Consumer Discretionary,DE,,
+DTG.DE,Daimler Truck,EU,Industrials,DE,,
+P911.DE,Porsche AG,EU,Consumer Discretionary,DE,,
+QIA.DE,Qiagen,EU,Health Care,DE,,
+BNR.DE,Brenntag,EU,Industrials,DE,,
+ZAL.DE,Zalando,EU,Consumer Discretionary,DE,,
+G1A.DE,GEA Group,EU,Industrials,DE,,
+TKA.DE,thyssenkrupp,EU,Materials,DE,,
+LHA.DE,Lufthansa,EU,Industrials,DE,,
+PUM.DE,Puma,EU,Consumer Discretionary,DE,,
+MC.PA,LVMH,EU,Consumer Discretionary,FR,,
+OR.PA,L'Oréal,EU,Consumer Staples,FR,,
+TTE.PA,TotalEnergies,EU,Energy,FR,,
+SAN.PA,Sanofi,EU,Health Care,FR,,
+AI.PA,Air Liquide,EU,Materials,FR,,
+SU.PA,Schneider Electric,EU,Industrials,FR,,
+AIR.PA,Airbus,EU,Industrials,FR,,
+BNP.PA,BNP Paribas,EU,Financials,FR,,
+CS.PA,AXA,EU,Financials,FR,,
+RMS.PA,Hermès,EU,Consumer Discretionary,FR,,
+EL.PA,EssilorLuxottica,EU,Health Care,FR,,
+SAF.PA,Safran,EU,Industrials,FR,,
+DG.PA,Vinci,EU,Industrials,FR,,
+KER.PA,Kering,EU,Consumer Discretionary,FR,,
+BN.PA,Danone,EU,Consumer Staples,FR,,
+CAP.PA,Capgemini,EU,Information Technology,FR,,
+SGO.PA,Saint-Gobain,EU,Industrials,FR,,
+ACA.PA,Crédit Agricole,EU,Financials,FR,,
+GLE.PA,Société Générale,EU,Financials,FR,,
+ENGI.PA,Engie,EU,Utilities,FR,,
+ORA.PA,Orange,EU,Communication Services,FR,,
+RI.PA,Pernod Ricard,EU,Consumer Staples,FR,,
+DSY.PA,Dassault Systèmes,EU,Information Technology,FR,,
+LR.PA,Legrand,EU,Industrials,FR,,
+ML.PA,Michelin,EU,Consumer Discretionary,FR,,
+HO.PA,Thales,EU,Industrials,FR,,
+PUB.PA,Publicis Groupe,EU,Communication Services,FR,,
+VIE.PA,Veolia,EU,Utilities,FR,,
+ASML.AS,ASML Holding,EU,Information Technology,NL,,
+INGA.AS,ING Group,EU,Financials,NL,,
+AD.AS,Ahold Delhaize,EU,Consumer Staples,NL,,
+PRX.AS,Prosus,EU,Consumer Discretionary,NL,,
+ADYEN.AS,Adyen,EU,Financials,NL,,
+WKL.AS,Wolters Kluwer,EU,Industrials,NL,,
+HEIA.AS,Heineken,EU,Consumer Staples,NL,,
+PHIA.AS,Philips,EU,Health Care,NL,,
+UNA.AS,Unilever,EU,Consumer Staples,NL,,
+ASM.AS,ASM International,EU,Information Technology,NL,,
+UMG.AS,Universal Music Group,EU,Communication Services,NL,,
+SHELL.AS,Shell,EU,Energy,NL,,
+REN.AS,RELX,EU,Industrials,NL,,
+IBE.MC,Iberdrola,EU,Utilities,ES,,
+SAN.MC,Banco Santander,EU,Financials,ES,,
+ITX.MC,Inditex,EU,Consumer Discretionary,ES,,
+BBVA.MC,BBVA,EU,Financials,ES,,
+TEF.MC,Telefónica,EU,Communication Services,ES,,
+CABK.MC,CaixaBank,EU,Financials,ES,,
+AMS.MC,Amadeus IT Group,EU,Consumer Discretionary,ES,,
+AENA.MC,Aena,EU,Industrials,ES,,
+REP.MC,Repsol,EU,Energy,ES,,
+CLNX.MC,Cellnex Telecom,EU,Communication Services,ES,,
+ENEL.MI,Enel,EU,Utilities,IT,,
+ISP.MI,Intesa Sanpaolo,EU,Financials,IT,,
+UCG.MI,UniCredit,EU,Financials,IT,,
+ENI.MI,Eni,EU,Energy,IT,,
+RACE.MI,Ferrari,EU,Consumer Discretionary,IT,,
+STLAM.MI,Stellantis,EU,Consumer Discretionary,IT,,
+G.MI,Generali,EU,Financials,IT,,
+LDO.MI,Leonardo,EU,Industrials,IT,,
+PRY.MI,Prysmian,EU,Industrials,IT,,
+MONC.MI,Moncler,EU,Consumer Discretionary,IT,,
+ABI.BR,Anheuser-Busch InBev,EU,Consumer Staples,BE,,
+KBC.BR,KBC Group,EU,Financials,BE,,
+UCB.BR,UCB,EU,Health Care,BE,,
+NOKIA.HE,Nokia,EU,Information Technology,FI,,
+KNEBV.HE,Kone,EU,Industrials,FI,,
+NDA-FI.HE,Nordea,EU,Financials,FI,,
+SAMPO.HE,Sampo,EU,Financials,FI,,
+NESTE.HE,Neste,EU,Energy,FI,,
+UPM.HE,UPM-Kymmene,EU,Materials,FI,,
+RYA.IR,Ryanair,EU,Industrials,IE,,
+KRZ.IR,Kerry Group,EU,Consumer Staples,IE,,
+EBS.VI,Erste Group,EU,Financials,AT,,
+OMV.VI,OMV,EU,Energy,AT,,
+VER.VI,Verbund,EU,Utilities,AT,,
+EDP.LS,EDP,EU,Utilities,PT,,
+GALP.LS,Galp Energia,EU,Energy,PT,,
+JMT.LS,Jerónimo Martins,EU,Consumer Staples,PT,,
+NESN.SW,Nestlé,EU,Consumer Staples,CH,,
+ROG.SW,Roche,EU,Health Care,CH,,
+NOVN.SW,Novartis,EU,Health Care,CH,,
+UBSG.SW,UBS Group,EU,Financials,CH,,
+ZURN.SW,Zurich Insurance,EU,Financials,CH,,
+ABBN.SW,ABB,EU,Industrials,CH,,
+CFR.SW,Richemont,EU,Consumer Discretionary,CH,,
+SIKA.SW,Sika,EU,Materials,CH,,
+LONN.SW,Lonza,EU,Health Care,CH,,
+GIVN.SW,Givaudan,EU,Materials,CH,,
+HOLN.SW,Holcim,EU,Materials,CH,,
+SREN.SW,Swiss Re,EU,Financials,CH,,
+ALC.SW,Alcon,EU,Health Care,CH,,
+PGHN.SW,Partners Group,EU,Financials,CH,,
+GEBN.SW,Geberit,EU,Industrials,CH,,
+SCMN.SW,Swisscom,EU,Communication Services,CH,,
+LOGN.SW,Logitech,EU,Information Technology,CH,,
+SLHN.SW,Swiss Life,EU,Financials,CH,,
+AZN.L,AstraZeneca,EU,Health Care,GB,,
+HSBA.L,HSBC,EU,Financials,GB,,
+BP.L,BP,EU,Energy,GB,,
+GSK.L,GSK,EU,Health Care,GB,,
+RIO.L,Rio Tinto,EU,Materials,GB,,
+DGE.L,Diageo,EU,Consumer Staples,GB,,
+BATS.L,British American Tobacco,EU,Consumer Staples,GB,,
+LSEG.L,London Stock Exchange Group,EU,Financials,GB,,
+RR.L,Rolls-Royce Holdings,EU,Industrials,GB,,
+BA.L,BAE Systems,EU,Industrials,GB,,
+NG.L,National Grid,EU,Utilities,GB,,
+LLOY.L,Lloyds Banking Group,EU,Financials,GB,,
+BARC.L,Barclays,EU,Financials,GB,,
+GLEN.L,Glencore,EU,Materials,GB,,
+CPG.L,Compass Group,EU,Consumer Discretionary,GB,,
+AAL.L,Anglo American,EU,Materials,GB,,
+TSCO.L,Tesco,EU,Consumer Staples,GB,,
+VOD.L,Vodafone,EU,Communication Services,GB,,
+PRU.L,Prudential,EU,Financials,GB,,
+NWG.L,NatWest Group,EU,Financials,GB,,
+EXPN.L,Experian,EU,Industrials,GB,,
+III.L,3i Group,EU,Financials,GB,,
+RKT.L,Reckitt,EU,Consumer Staples,GB,,
+HLN.L,Haleon,EU,Consumer Staples,GB,,
+STAN.L,Standard Chartered,EU,Financials,GB,,
+IMB.L,Imperial Brands,EU,Consumer Staples,GB,,
+SSE.L,SSE,EU,Utilities,GB,,
+ANTO.L,Antofagasta,EU,Materials,GB,,
+NOVO-B.CO,Novo Nordisk,EU,Health Care,DK,,
+MAERSK-B.CO,A.P. Møller-Mærsk,EU,Industrials,DK,,
+DSV.CO,DSV,EU,Industrials,DK,,
+VWS.CO,Vestas Wind Systems,EU,Industrials,DK,,
+CARL-B.CO,Carlsberg,EU,Consumer Staples,DK,,
+ORSTED.CO,Ørsted,EU,Utilities,DK,,
+DANSKE.CO,Danske Bank,EU,Financials,DK,,
+NSIS-B.CO,Novonesis,EU,Materials,DK,,
+COLO-B.CO,Coloplast,EU,Health Care,DK,,
+GMAB.CO,Genmab,EU,Health Care,DK,,
+PNDORA.CO,Pandora,EU,Consumer Discretionary,DK,,
+ATCO-A.ST,Atlas Copco,EU,Industrials,SE,,
+INVE-B.ST,Investor AB,EU,Financials,SE,,
+VOLV-B.ST,Volvo,EU,Industrials,SE,,
+ERIC-B.ST,Ericsson,EU,Information Technology,SE,,
+SAND.ST,Sandvik,EU,Industrials,SE,,
+ASSA-B.ST,Assa Abloy,EU,Industrials,SE,,
+HM-B.ST,H&M,EU,Consumer Discretionary,SE,,
+SEB-A.ST,SEB,EU,Financials,SE,,
+SWED-A.ST,Swedbank,EU,Financials,SE,,
+EVO.ST,Evolution,EU,Consumer Discretionary,SE,,
+HEXA-B.ST,Hexagon,EU,Information Technology,SE,,
+ESSITY-B.ST,Essity,EU,Consumer Staples,SE,,
+EQT.ST,EQT,EU,Financials,SE,,
+SAAB-B.ST,Saab,EU,Industrials,SE,,
+ALFA.ST,Alfa Laval,EU,Industrials,SE,,
+SHB-A.ST,Handelsbanken,EU,Financials,SE,,
+TELIA.ST,Telia Company,EU,Communication Services,SE,,
+EQNR.OL,Equinor,EU,Energy,NO,,
+DNB.OL,DNB Bank,EU,Financials,NO,,
+NHY.OL,Norsk Hydro,EU,Materials,NO,,
+MOWI.OL,Mowi,EU,Consumer Staples,NO,,
+TEL.OL,Telenor,EU,Communication Services,NO,,
+KOG.OL,Kongsberg Gruppen,EU,Industrials,NO,,
+YAR.OL,Yara International,EU,Materials,NO,,
+ORK.OL,Orkla,EU,Consumer Staples,NO,,
+EUNL.DE,iShares Core MSCI World (Acc),ETF,World equity,XETRA,,
+XDWD.DE,Xtrackers MSCI World 1C,ETF,World equity,XETRA,,
+VWCE.DE,Vanguard FTSE All-World (Acc),ETF,World equity,XETRA,,
+VGWL.DE,Vanguard FTSE All-World (Dist),ETF,World equity,XETRA,,
+IUSQ.DE,iShares MSCI ACWI (Acc),ETF,World equity,XETRA,,
+SXR8.DE,iShares Core S&P 500 (Acc),ETF,US equity,XETRA,,
+VUSA.DE,Vanguard S&P 500 (Dist),ETF,US equity,XETRA,,
+SXRV.DE,iShares Nasdaq 100 (Acc),ETF,US equity,XETRA,,
+EXXT.DE,iShares Nasdaq-100 (DE),ETF,US equity,XETRA,,
+ZPRR.DE,SPDR Russell 2000 US Small Cap,ETF,Small caps,XETRA,,
+ZPRV.DE,SPDR MSCI USA Small Cap Value Weighted,ETF,Small caps,XETRA,,
+IUSN.DE,iShares MSCI World Small Cap,ETF,Small caps,XETRA,,
+EXSA.DE,iShares STOXX Europe 600 (DE),ETF,Europe equity,XETRA,,
+EUNK.DE,iShares Core MSCI Europe (Acc),ETF,Europe equity,XETRA,,
+SXRT.DE,iShares Core EURO STOXX 50 (Acc),ETF,Europe equity,XETRA,,
+EXS1.DE,iShares Core DAX (DE),ETF,Europe equity,XETRA,,
+IS3N.DE,iShares Core MSCI EM IMI (Acc),ETF,Emerging markets,XETRA,,
+XMME.DE,Xtrackers MSCI Emerging Markets 1C,ETF,Emerging markets,XETRA,,
+EUNN.DE,iShares Core MSCI Japan IMI (Acc),ETF,Japan equity,XETRA,,
+QDVE.DE,iShares S&P 500 Information Technology Sector,ETF,Sector or theme,XETRA,,
+QDVG.DE,iShares S&P 500 Health Care Sector,ETF,Sector or theme,XETRA,,
+QDVH.DE,iShares S&P 500 Financials Sector,ETF,Sector or theme,XETRA,,
+VVSM.DE,VanEck Semiconductor,ETF,Sector or theme,XETRA,,
+DFEN.DE,VanEck Defense,ETF,Sector or theme,XETRA,,
+XAIX.DE,Xtrackers Artificial Intelligence & Big Data,ETF,Sector or theme,XETRA,,
+2B76.DE,iShares Automation & Robotics,ETF,Sector or theme,XETRA,,
+IQQH.DE,iShares Global Clean Energy,ETF,Sector or theme,XETRA,,
+IS3R.DE,iShares Edge MSCI World Momentum Factor,ETF,Factor,XETRA,,
+IS3Q.DE,iShares Edge MSCI World Quality Factor,ETF,Factor,XETRA,,
+IS3S.DE,iShares Edge MSCI World Value Factor,ETF,Factor,XETRA,,
+VGWD.DE,Vanguard FTSE All-World High Dividend Yield (Dist),ETF,Dividend,XETRA,,
+ISPA.DE,iShares STOXX Global Select Dividend 100 (DE),ETF,Dividend,XETRA,,
+4GLD.DE,Xetra-Gold,ETF,Gold,XETRA,,
+^NDX,Nasdaq-100,IDX,Index,US,,
+^RUT,Russell 2000,IDX,Index,US,,
+^STOXX,STOXX Europe 600,IDX,Index,EU,,
+^GDAXI,DAX,IDX,Index,DE,,

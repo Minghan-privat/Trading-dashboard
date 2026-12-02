@@ -9,6 +9,8 @@
     market: { url: 'data/market.json', kind: 'json' },
     universe: { url: 'data/universe.json', kind: 'json' },
     meta: { url: 'data/meta.json', kind: 'json' },
+    /* names and tickers of all US-listed shares; only fetched once something asks for it */
+    directory: { url: 'data/directory.json', kind: 'json' },
   };
   const DEFAULTS = { range: '1y', horizon: '12m', tab: 'overview', rule: 'steady', group: 'all', limit: 25 };
   const TABS = ['overview', 'market', 'positions', 'ideas', 'evidence'];

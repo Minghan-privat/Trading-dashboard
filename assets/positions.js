@@ -7,6 +7,9 @@ const store = VX.store;
 
 VX.P = {
   weightFrom: 4, /* the size rule only counts once this many positions have a price; with fewer, every one is large */
+  options: 6, /* how many matching names are offered under the name field */
+  askNames: 20, /* how many names one request to the daily update may carry */
+  askedFor: 30, /* minutes for which this browser remembers that a request was opened */
 };
 
 const round = VX.round;
@@ -24,11 +27,17 @@ dash.calc('holdings', {
     const listed = ((universe && universe.rows) || []).filter((r) => r.g !== 'IDX');
     const feed = new Map(listed.map((r) => [r.s, r]));
     const byName = new Map(listed.map((r) => [r.n.toLowerCase(), r]));
+    const byIsin = new Map(listed.filter((r) => r.isin).map((r) => [r.isin, r]));
     const fx = market && market.fx;
     const rows = positions.map((p) => {
-      /* an entry saved before the price feed had loaded carries no ticker: match it by what was typed */
+      /* by ticker, then by ISIN; an entry without either is matched by what was typed, as long as that is
+         exactly a ticker or a name of the feed */
       const typed = p.name.trim();
-      const u = p.sym ? feed.get(p.sym) : feed.get(typed.toUpperCase()) || feed.get(typed.toUpperCase().replace('.', '-')) || byName.get(typed.toLowerCase()) || null;
+      const u =
+        (p.sym && feed.get(p.sym)) ||
+        (p.isin && byIsin.get(p.isin)) ||
+        (!p.sym && !p.isin && (feed.get(typed.toUpperCase()) || feed.get(typed.toUpperCase().replace('.', '-')) || byName.get(typed.toLowerCase()))) ||
+        null;
       const fromFeed = u ? VX.toEuro(u.last, u.cur, fx) : null;
       const now = p.manual != null ? p.manual : fromFeed;
       const shares = p.shares;
@@ -37,7 +46,11 @@ dash.calc('holdings', {
       return {
         id: p.id,
         sym: p.sym || (u ? u.s : ''),
+        isin: p.isin || '',
         name: !p.sym && u ? u.n : p.name,
+        /* a ticker or an ISIN the daily update does not fetch yet: what to ask for */
+        ask: !u && (p.isin || p.sym) ? p.isin || p.sym : '',
+        typed: !p.sym && !p.isin ? typed : '',
         date: p.date,
         note: p.note,
         invested,
@@ -46,6 +59,7 @@ dash.calc('holdings', {
         shares,
         now,
         source: p.manual != null ? 'your own price' : fromFeed != null ? 'close of ' + F.day(u.date) : 'no price',
+        feed_too: p.manual != null && fromFeed != null /* valued by hand although the feed has a price */,
         priced_on: p.manual != null || !u ? null : u.date,
         tracked: !!u,
         value,
@@ -109,14 +123,34 @@ const tone = (td, value) => {
   if (value != null) td.classList.add(value > 0 ? 'vx-up' : value < 0 ? 'vx-down' : 'tb-flat');
   return td;
 };
-const checkCell = (r) => {
+/* an entry typed as free text that the list of names can place: a button that ties it to that name */
+const linkButton = (r) => {
+  if (!r.typed || r.tracked) return null;
+  const hit = lookUp(r.typed).hit;
+  if (!hit || (!hit.sym && !hit.isin)) return null;
+  /* an entry valued by hand is only offered a name the feed can price right away */
+  if (r.manual != null && !hit.listed) return null;
+  const button = make('button', 'tb-link', 'Use ' + (hit.sym || hit.isin) + (hit.name && hit.name !== hit.sym && hit.name !== hit.isin ? ' · ' + hit.name : ''));
+  button.type = 'button';
+  button.dataset.fk = 'link-' + r.id;
+  button.title = 'Ties this entry to ' + (hit.sym || hit.isin) + ', so that the daily update can price it';
+  button.addEventListener('click', () => {
+    const p = store.positions().find((x) => x.id === r.id);
+    if (p) store.update(r.id, { ...p, sym: hit.sym, isin: hit.isin || '', name: hit.name });
+  });
+  return button;
+};
+const checkCell = (r, withLink) => {
   const td = cell('', 'vx-t tb-check');
+  const link = withLink ? linkButton(r) : null;
   if (r.status === 'No price') {
-    td.append(make('span', 'vx-few', 'No price'), make('span', 'vx-span', r.sym ? 'not in the price feed yet' : 'add a current price to check it'));
+    td.append(make('span', 'vx-few', 'No price'), make('span', 'vx-span', r.ask ? 'not in the daily price update yet' : link ? 'not tied to a ticker yet' : 'add a current price to check it'));
+    if (link) td.append(link);
     return td;
   }
   td.append(VX.stateTag(r.status, r.status === 'Review'));
   td.append(make('span', 'vx-span', r.hits.length ? r.hits.join('; ') : r.partly ? 'no rule hit; trend rules need a price feed' : 'no rule hit'));
+  if (link) td.append(link);
   return td;
 };
 
@@ -145,6 +179,7 @@ dash.draw('postable', (tbody) => {
       tr.dataset.key = r.id;
       const now = cell(r.now == null ? '—' : F.eur2(r.now));
       if (r.now != null) now.append(make('span', 'vx-span', r.source));
+      if (r.feed_too) now.append(make('span', 'vx-span', 'the daily update has one too: Edit and clear “Price now”'));
       const since = tone(cell(r.pl_pct == null ? '—' : F.sp1(r.pl_pct)), r.pl_pct);
       if (r.pl != null) since.append(make('span', 'vx-span', F.seur2(r.pl)));
       const held = cell(shareCount(r.shares));
@@ -174,7 +209,7 @@ dash.draw('postable', (tbody) => {
         cell(r.gap200 == null ? '—' : F.sp1(r.gap200)),
         cell(r.from_high == null ? '—' : F.sp1(r.from_high)),
         cell(r.weight == null ? '—' : F.p0(r.weight)),
-        checkCell(r),
+        checkCell(r, true),
         act,
       );
       return tr;
@@ -259,43 +294,193 @@ dash.draw('saved', (el) => {
     'Saved in this browser: ' + count(info.positions, 'position', 'positions') + ', ' + count(info.watch, 'watched name', 'watched names') + ', ' + count(info.hidden, 'hidden name', 'hidden names') + '.' + (info.changed ? ' Last change ' + F.stamp(info.changed) + '.' : '');
 });
 
-/* ---------- the list of names the price feed knows ---------- */
+/* ---------- finding a name ----------
+   Two lists are searched: the price feed (every name the daily update fetches) and, behind it, a directory
+   of all shares listed in the US, which gives the ticker for a company name. A name from the directory, an
+   ISIN or a ticker with an exchange ending that the feed does not hold yet can be asked for: see "feedask". */
 
-const namesList = document.getElementById('tb-names');
-let listedFor = null;
-const optionFor = new Map(); /* option text -> row */
-dash.onData(() => {
+/* the words of a name, in lower case and without accents: "Nestlé S.A." gives nestle, s, a */
+const wordsOf = (s) =>
+  String(s)
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+/* a ticker as Yahoo Finance writes it; the stricter form carries an exchange ending, as in NQSE.DE or NOVO-B.CO */
+const TICKER = /^\^?[A-Z0-9]{1,10}([.-][A-Z0-9]{1,4}){0,2}$/;
+const TICKER_ABROAD = /^[A-Z0-9]{1,10}(-[A-Z])?\.[A-Z]{1,2}$/;
+const SPLIT = ' · ';
+
+let wantDirectory = false; /* the directory is a larger file: it is only fetched once the positions tab is opened */
+let names = { universe: null, directory: null, entries: [], byLabel: new Map(), bySym: new Map(), byIsin: new Map(), byName: new Map() };
+const namesNow = () => {
   const universe = dash.data('universe');
-  if (universe.status !== 'ok' || universe.data === listedFor) return;
-  listedFor = universe.data;
-  optionFor.clear();
-  const options = [];
-  for (const r of universe.data.rows || []) {
-    if (r.g === 'IDX') continue;
-    const label = r.s + ' · ' + r.n;
-    optionFor.set(label.toLowerCase(), r);
-    const option = document.createElement('option');
-    option.value = label;
-    options.push(option);
-  }
-  namesList.replaceChildren(...options);
-});
-
-/* which feed row a typed name means, if any */
-const resolve = (typed) => {
-  const raw = typed.trim();
-  const rows = (listedFor && listedFor.rows ? listedFor.rows : []).filter((r) => r.g !== 'IDX');
-  const lower = raw.toLowerCase();
-  let row = optionFor.get(lower);
-  if (!row) row = rows.find((r) => r.s.toLowerCase() === lower || r.s.toLowerCase() === lower.replace('.', '-'));
-  if (!row) row = rows.find((r) => r.n.toLowerCase() === lower);
-  if (!row && lower.length >= 3) {
-    /* a ticker without its exchange ending, or a name that only one company carries */
-    const close = rows.filter((r) => r.s.toLowerCase().split('.')[0] === lower || r.n.toLowerCase().includes(lower));
-    if (close.length === 1) row = close[0];
-  }
-  return row ? { sym: row.s, name: row.n } : { sym: '', name: raw };
+  const directory = wantDirectory ? dash.data('directory') : null;
+  const u = universe.status === 'ok' ? universe.data : null;
+  const d = directory && directory.status === 'ok' ? directory.data : null;
+  if (names.universe === u && names.directory === d) return names;
+  const next = { universe: u, directory: d, entries: [], byLabel: new Map(), bySym: new Map(), byIsin: new Map(), byName: new Map() };
+  const add = (sym, name, isin, listed) => {
+    if (!sym || !name || next.bySym.has(sym)) return;
+    const entry = { sym, name, isin: isin || '', listed, label: sym + SPLIT + name, words: wordsOf(name), base: sym.toLowerCase().split('.')[0] };
+    next.entries.push(entry);
+    next.bySym.set(sym, entry);
+    next.byLabel.set(entry.label.toLowerCase(), entry);
+    if (entry.isin) next.byIsin.set(entry.isin, entry);
+    if (!next.byName.has(name.toLowerCase())) next.byName.set(name.toLowerCase(), entry);
+  };
+  for (const r of (u && u.rows) || []) if (r.g !== 'IDX') add(r.s, r.n, r.isin, true);
+  for (const row of (d && d.rows) || []) if (Array.isArray(row)) add(String(row[0] || ''), String(row[1] || ''), '', false);
+  names = next;
+  return names;
 };
+
+/* What a typed text means. `hit` is the one name it stands for, if that can be told; `options` are the
+   names that fit it when several do, the nearest first, and `more` counts those that were left out.
+   `loose` marks a hit that rests only on the directory holding one company with the typed words: good
+   enough to read "nebius" as Nebius Group, not good enough to rename something the user values by hand.
+
+   How near a name is, nearest first: a ticker of the feed; a feed ticker without its exchange ending
+   ("sap" for SAP.DE); a name of the feed, letter for letter; a ticker of the directory; a name of the
+   directory; then names of the feed and of the directory that contain every typed word. The feed comes
+   first because it is what this page can price today, and for someone who buys in Europe "SAP" means the
+   share in Frankfurt before it means the receipt in New York. */
+const lookUp = (typed) => {
+  const raw = String(typed || '').trim();
+  const index = namesNow();
+  const out = { hit: null, options: [], more: 0, loose: false };
+  if (!raw) return out;
+  const lower = raw.toLowerCase();
+  const upper = raw.toUpperCase();
+  /* said exactly: a line as this page writes it, or an ISIN */
+  out.hit = index.byLabel.get(lower) || null;
+  if (!out.hit && VX.isIsin(upper)) out.hit = index.byIsin.get(upper) || { sym: '', isin: upper, name: upper, listed: false };
+  if (!out.hit && raw.includes(SPLIT)) {
+    /* "TICKER · Name" for a ticker neither list holds (yet) */
+    const [sym, ...rest] = raw.split(SPLIT);
+    const ticker = sym.trim().toUpperCase();
+    if (TICKER.test(ticker)) out.hit = index.bySym.get(ticker) || { sym: ticker, isin: '', name: rest.join(SPLIT).trim() || ticker, listed: false };
+  }
+  if (out.hit) return out;
+
+  const dashed = upper.replace('.', '-'); /* BRK.B is written BRK-B */
+  const typedWords = raw.length >= 2 ? wordsOf(raw) : [];
+  const nearness = (e) => {
+    const ticker = e.sym === upper || e.sym === dashed;
+    if (e.listed && ticker) return 0;
+    if (e.listed && e.base === lower) return 1;
+    if (e.listed && e.name.toLowerCase() === lower) return 2;
+    if (ticker) return 3;
+    if (e.name.toLowerCase() === lower) return 4;
+    if (typedWords.length && typedWords.every((t) => e.words.some((w) => w.startsWith(t)))) return e.listed ? 5 : 6;
+    return null;
+  };
+  const found = [];
+  for (const e of index.entries) {
+    const near = nearness(e);
+    if (near != null) found.push({ e, near, order: near + (e.words[0] && typedWords[0] && e.words[0].startsWith(typedWords[0]) ? 0 : 0.5) + e.words.length / 100 });
+  }
+  found.sort((a, b) => a.order - b.order);
+  if (found.length) {
+    const best = found[0].near;
+    const same = found.filter((f) => f.near === best).length;
+    /* an exact ticker or name decides when it is the only one of its kind; a name that merely contains the
+       typed words decides only when no other name does, and not before three characters are typed */
+    if (best <= 4 ? same === 1 : raw.length >= 3 && same === 1 && (best === 5 || found.length === 1)) out.hit = found[0].e;
+    out.loose = !!out.hit && best === 6;
+  }
+  if (found.length > 1) {
+    out.options = found.slice(0, VX.P.options).map((f) => f.e);
+    out.more = found.length - out.options.length;
+  }
+  /* a ticker with an exchange ending that neither list holds, such as NQSE.DE */
+  if (!out.hit && TICKER_ABROAD.test(upper)) out.hit = { sym: upper, isin: '', name: upper, listed: false };
+  return out;
+};
+
+/* ---------- names the daily update does not fetch yet ----------
+   The update runs in the GitHub repository this page is served from. A name is added there by a request:
+   an issue titled "Price feed: NBIS, IE00BYVQ9F29", which the update reads, answers and closes. This page
+   cannot send anything by itself, so it only prepares that request; the owner of the repository sends it. */
+
+const REPO = (() => {
+  const host = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  const first = location.pathname.split('/').filter(Boolean)[0];
+  const meta = document.querySelector('meta[name="repository"]');
+  const name = host && first ? host[1] + '/' + first : meta ? meta.content : '';
+  return /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(name) ? name : '';
+})();
+const ASK_BODY = 'Sent from the dashboard. Leave the title as it is and press the green button: the data update adds these names to the price feed and answers here within a few minutes.';
+const askUrl = (ids) => 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent('Price feed: ' + ids.join(', ')) + '&body=' + encodeURIComponent(ASK_BODY);
+
+/* remembered for this browser session only: which names a request was opened for, and when */
+const ASKED = 'trading-dashboard/asked';
+const readAsked = () => {
+  try {
+    const x = JSON.parse(sessionStorage.getItem(ASKED) || 'null');
+    return x && Array.isArray(x.ids) && typeof x.at === 'string' ? x : null;
+  } catch (error) {
+    return null;
+  }
+};
+let asked = readAsked();
+const noteAsked = (ids) => {
+  asked = { ids, at: new Date().toISOString() };
+  try {
+    sessionStorage.setItem(ASKED, JSON.stringify(asked));
+  } catch (error) {
+    /* a browser that keeps nothing still shows the note until the page is closed */
+  }
+  dash.changed();
+};
+
+dash.draw('feedask', (el) => {
+  const holdings = dash.data('holdings');
+  const ids = holdings.status === 'ok' ? [...new Set(holdings.data.map((r) => r.ask).filter((id) => id && (VX.isIsin(id) || TICKER.test(id))))].slice(0, VX.P.askNames) : [];
+  const recent = !!asked && ids.every((id) => asked.ids.includes(id)) && Date.now() - new Date(asked.at).getTime() < VX.P.askedFor * 60000;
+  /* drawn again only when it would read differently, so that the button keeps its place and its focus */
+  const key = ids.join('|') + '#' + (recent ? asked.at : '');
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  if (!ids.length) return el.replaceChildren();
+  const one = ids.length === 1;
+  const head = make('p', 'tb-ask-head');
+  head.append(make('b', '', (one ? 'One name is' : ids.length + ' names are') + ' not in the daily price update yet: '), ids.join(', ') + '.');
+  const out = [head];
+  if (REPO) {
+    const link = make('a', 'tb-btn tb-primary', one ? 'Ask for it on GitHub' : 'Ask for them on GitHub');
+    link.href = askUrl(ids);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.dataset.fk = 'ask';
+    link.addEventListener('click', () => noteAsked(ids));
+    const act = make('div', 'tb-actions');
+    act.append(link);
+    out.push(act);
+    if (recent) {
+      const again = make('button', 'tb-btn', 'Reload the page');
+      again.type = 'button';
+      again.dataset.fk = 'ask-reload';
+      again.addEventListener('click', () => location.reload());
+      const wait = make('p', 'tb-ask-wait', 'Request opened ' + F.stamp(asked.at) + '. Once you have sent it on GitHub, the prices take about five minutes to arrive. ');
+      wait.append(again);
+      out.push(wait);
+    }
+    out.push(
+      make(
+        'p',
+        'vx-note',
+        'The button opens a request that is already filled in, in the GitHub repository of this dashboard. Sign in there and press the green button: the update then fetches ' +
+          (one ? 'this name' : 'these names') +
+          ' every day and answers on GitHub within a few minutes. The request shows the tickers or ISINs in public, like everything in the repository. Your shares and prices are not part of it and stay in this browser.',
+      ),
+    );
+  } else {
+    out.push(make('p', 'vx-note', 'Names are added in the GitHub repository of this dashboard: as rows of config/universe.csv, with the ticker or the ISIN.'));
+  }
+  el.replaceChildren(...out);
+});
 
 /* ---------- the form ---------- */
 
@@ -314,20 +499,86 @@ const typedShares = () => {
   return x > 0 && VX.roundShares(x) > 0 ? VX.roundShares(x) : null;
 };
 
+/* twelve characters in the form of an ISIN whose check digit does not fit */
+const mistyped = (typed) => /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(typed.trim().toUpperCase()) && !VX.isIsin(typed.trim().toUpperCase());
+
+/* With a price of one's own filled in, a text that only loosely fits a directory name stays what was typed:
+   "Bitcoin" valued by hand is not the one listed company whose name starts with that word. */
+const keptAsTyped = (found) => found.loose && field('manual').value.trim() !== '';
+
+/* how a name that was found reads in a sentence */
+const called = (hit) => (hit.sym ? (hit.name && hit.name !== hit.sym ? hit.name + ' (' + hit.sym + ')' : 'ticker ' + hit.sym) : 'ISIN ' + hit.isin);
+
+/* the names that fit what is typed, offered under the field; choosing one fills the field with it */
+const suggest = role('suggest');
+let offered = '';
+const offer = (found) => {
+  const key = found.options.map((e) => e.sym).join('|') + '#' + (found.hit ? found.hit.sym : '') + '#' + found.more;
+  if (key === offered) return;
+  offered = key;
+  const rows = found.options.map((entry) => {
+    const button = make('button', 'tb-pick');
+    button.type = 'button';
+    button.tabIndex = -1; /* reached with the arrow keys from the field, so that Tab still goes to the next field */
+    button.dataset.fk = 'pick-' + entry.sym;
+    if (found.hit && found.hit.sym === entry.sym) button.setAttribute('aria-pressed', 'true');
+    button.append(make('b', '', entry.sym), make('span', 'tb-pick-name', entry.name), make('span', 'tb-pick-state', entry.listed ? 'in the daily update' : 'can be added'));
+    button.addEventListener('click', () => {
+      field('name').value = entry.label;
+      reading();
+      field('shares').focus();
+    });
+    return button;
+  });
+  if (found.more) rows.push(make('p', 'tb-pick-more', 'and ' + found.more + ' more: type more of the name'));
+  suggest.hidden = !rows.length;
+  suggest.replaceChildren(...rows);
+};
+/* arrow keys walk from the field through the names and back; Escape returns to the field */
+form.addEventListener('keydown', (event) => {
+  const picks = [...suggest.querySelectorAll('.tb-pick')];
+  const at = picks.indexOf(document.activeElement);
+  const inField = document.activeElement === field('name');
+  if (!picks.length || (!inField && at < 0)) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    const to = event.key === 'ArrowDown' ? at + 1 : at < 0 ? picks.length - 1 : at - 1;
+    (picks[to] || field('name')).focus();
+  } else if (event.key === 'Escape' && at >= 0) {
+    field('name').focus();
+  }
+});
+
 const reading = () => {
   const shares = typedShares();
   const price = VX.parseAmount(field('price').value);
   const typed = field('name').value.trim();
+  const found = lookUp(typed);
   const parts = [];
   if (typed) {
-    const hit = resolve(typed);
-    parts.push(hit.sym ? hit.name + ' (' + hit.sym + '), priced from the daily feed' : listedFor ? '“' + typed + '” is not in the price feed: add a price now to value it' : '“' + typed + '”');
+    const hit = keptAsTyped(found) ? null : found.hit;
+    if (keptAsTyped(found)) parts.push('“' + typed + '”, kept as typed and valued at your own price');
+    else if (hit && hit.listed) parts.push(hit.name + ' (' + hit.sym + '), priced from the daily feed');
+    else if (hit) parts.push(called(hit) + ', which the daily update does not fetch yet: add the position, then ask for it with the link above your list');
+    else if (!names.universe) parts.push('“' + typed + '”');
+    else if (mistyped(typed)) parts.push('“' + typed + '” has the form of an ISIN, but its check digit does not fit: one character is mistyped');
+    else if (found.options.length) parts.push('“' + typed + '” fits several names: choose one under the field');
+    else parts.push('“' + typed + '” is not a name this page knows. For a share or ETF listed in Europe, enter its ISIN; anything else can be kept with a price of your own');
   }
   if (shares && price > 0) parts.push(shareCount(shares) + (shares === 1 ? ' share' : ' shares') + ' at ' + F.eur2(price) + ' = ' + F.eur2(shares * price) + ' invested');
   else if (shares) parts.push(shareCount(shares) + (shares === 1 ? ' share' : ' shares'));
   role('reads').textContent = parts.length ? 'Reads as: ' + parts.join(' · ') : '';
+  offer(found);
 };
 form.addEventListener('input', reading);
+/* the lists of names arrive after the page: read the field again when they do */
+dash.onData(() => {
+  if (dash.params().tab === 'positions' && !wantDirectory) {
+    wantDirectory = true;
+    dash.data('directory');
+  }
+  if (field('name').value) reading();
+});
 
 function stopEdit() {
   delete form.dataset.edit;
@@ -341,7 +592,7 @@ function startEdit(id) {
   const p = store.positions().find((x) => x.id === id);
   if (!p) return;
   form.dataset.edit = id;
-  field('name').value = p.sym ? p.sym + ' · ' + p.name : p.name;
+  field('name').value = p.sym ? (p.name && p.name !== p.sym ? p.sym + SPLIT + p.name : p.sym) : p.isin || p.name;
   field('shares').value = String(p.shares);
   field('price').value = VX.plainNumber(p.price);
   field('date').value = p.date || '';
@@ -372,18 +623,28 @@ form.addEventListener('submit', (event) => {
     say(words, true);
     field(name).focus();
   };
-  if (!typed) return fail('name', 'Enter a ticker or a name.');
+  if (!typed) return fail('name', 'Enter a name, a ticker or an ISIN.');
   if (!shares) return fail('shares', 'Enter how many shares you hold, as a number above zero. Fractions are kept to ' + VX.SHARE_DIGITS + ' decimal places.');
   if (!(price > 0)) return fail('price', 'Enter the price you paid per share in euro, as a number above zero.');
   if (manualText && !(manual > 0)) return fail('manual', 'The price now must be a number above zero, or left empty.');
   if (field('date').value && field('date').value > today) return fail('date', 'The purchase date lies in the future.');
-  const hit = resolve(typed);
-  const entry = { sym: hit.sym, name: hit.name, shares, price, date: field('date').value, manual, note: field('note').value };
+  const found = lookUp(typed);
+  if (!found.hit && mistyped(typed)) return fail('name', '“' + typed + '” has the form of an ISIN, but its check digit does not fit. One character is mistyped: compare it with your broker’s.');
+  /* several names fit and none was chosen: saving the bare text would leave a position nothing can price */
+  if (!found.hit && found.options.length && manual == null) return fail('name', '“' + typed + '” fits several names. Choose one under the field, or enter a price now to keep it as typed.');
+  const hit = (keptAsTyped(found) ? null : found.hit) || { sym: '', isin: '', name: typed, listed: false };
+  const entry = { sym: hit.sym, isin: hit.isin || '', name: hit.name, shares, price, date: field('date').value, manual, note: field('note').value };
   const editing = form.dataset.edit;
   const saved = editing ? store.update(editing, entry) : store.add(entry);
   if (!saved) return say('That could not be saved. Check the number of shares and the price.', true);
   stopEdit();
-  say((editing ? 'Saved the changes to ' : 'Added ') + saved.name + '.' + (!saved.sym && !saved.manual ? ' It has no price feed, so it stays unvalued until you add a price now.' : ''));
+  const waits = !hit.listed && (saved.sym || saved.isin);
+  say(
+    (editing ? 'Saved the changes to ' : 'Added ') +
+      saved.name +
+      '.' +
+      (waits ? ' The daily update does not fetch its price yet: ask for it with the link above your positions.' : !saved.sym && !saved.manual ? ' It has no price feed, so it stays unvalued until you add a price now.' : ''),
+  );
   field('name').focus();
 });
 

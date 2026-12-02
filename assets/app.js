@@ -137,7 +137,7 @@ VX.money = (value, currency) => {
   if (currency === 'pts') return figure;
   if (currency === 'GBp') return figure + 'p';
   const sign = { USD: '$', EUR: '€', CHF: 'CHF ', DKK: 'DKK ', SEK: 'SEK ', NOK: 'NOK ' }[currency];
-  return (sign || '') + figure;
+  return (sign || (currency ? currency + ' ' : '')) + figure; /* any other currency carries its code */
 };
 
 /* a price turned into euro with the ECB reference rates; null when the rate is not known */

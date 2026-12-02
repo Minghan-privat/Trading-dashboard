@@ -19,18 +19,37 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 VX.SHARE_DIGITS = 5;
 VX.roundShares = (x) => Math.round(x * 10 ** VX.SHARE_DIGITS) / 10 ** VX.SHARE_DIGITS;
 
+/* An ISIN, the twelve-character number every security carries: two letters, nine letters or digits and a
+   check digit. The check digit catches a mistyped character before the number is asked for anywhere. */
+VX.isIsin = (value) => {
+  const s = String(value == null ? '' : value);
+  if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(s)) return false;
+  const digits = [...s].map((ch) => parseInt(ch, 36)).join('');
+  let total = 0;
+  [...digits].reverse().forEach((ch, i) => {
+    let d = +ch;
+    if (i % 2 === 1) d = d > 4 ? d * 2 - 9 : d * 2;
+    total += d;
+  });
+  return total % 10 === 0;
+};
+
 /* one position, checked field by field; null when it cannot be used */
 const cleanPosition = (p) => {
   if (!p || typeof p !== 'object') return null;
   const price = positive(p.price);
   const name = text(p.name, 80);
   const sym = text(p.sym, 20);
+  const isin = text(p.isin, 12).toUpperCase();
   /* entries made before shares were typed in directly carry the euro amount instead: turn it into shares */
   const typed = positive(p.shares);
   const fromAmount = !typed && price && positive(p.invested) ? positive(p.invested) / price : null;
   const shares = typed || fromAmount ? VX.roundShares(typed || fromAmount) : null;
-  if (!shares || !price || (!name && !sym)) return null;
-  return { id: text(p.id, 24) || newId(), sym, name: name || sym, shares, price, date: isDay(p.date) ? p.date : '', manual: positive(p.manual), note: text(p.note, 120) };
+  const known = VX.isIsin(isin) ? isin : '';
+  if (!shares || !price || (!name && !sym && !known)) return null;
+  const row = { id: text(p.id, 24) || newId(), sym, name: name || sym || known, shares, price, date: isDay(p.date) ? p.date : '', manual: positive(p.manual), note: text(p.note, 120) };
+  if (known) row.isin = known; /* only entries made by ISIN carry one */
+  return row;
 };
 const cleanList = (list) => [...new Set((Array.isArray(list) ? list : []).map((s) => text(s, 20)).filter(Boolean))];
 const cleanRules = (r) => {
