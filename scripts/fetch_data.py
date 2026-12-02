@@ -263,6 +263,16 @@ def describe_listing(symbol: str, quote: dict | None) -> dict:
     return {"group": group, "country": country, "sector": SECTOR_WORDS.get(sector, sector)}
 
 
+def fund_name(text: str) -> str:
+    """Yahoo Finance puts the umbrella company in front of a fund: "iShares VII PLC - iShares NASDAQ 100 ETF EUR Hdg Acc".
+    Where both halves begin with the same word, the second half is the fund's own name."""
+    text = re.sub(r"\s+", " ", text or "").strip()
+    head, dash, tail = text.partition(" - ")
+    if dash and head.split() and tail.split() and head.split()[0].lower() == tail.split()[0].lower():
+        return tail.strip()
+    return text
+
+
 def company_name(text: str) -> tuple[str, str]:
     """"Agilent Technologies, Inc. Common Stock" -> ("Agilent Technologies, Inc.", ""); the share class, if the
     security has one, comes back as the second part."""
@@ -731,13 +741,15 @@ def resolve_config_rows(rows: list[dict], search=None, currency=None) -> tuple[l
       waiting      what could not be looked up because the search did not answer: tried again next time"""
     search = search or yahoo_search
     currency = currency or yahoo_currency
-    by_symbol = {row["symbol"]: row for row in rows if row["symbol"]}
+    by_symbol = {row["symbol"]: row for row in rows if row["symbol"] and not is_sparse(row)}
     outcome = {"not_found": {}, "unconfirmed": [], "waiting": []}
     keep = []
     for row in rows:
         if not is_sparse(row):
             keep.append(row)
             continue
+        if row["symbol"] in by_symbol:
+            continue  # the ticker is on the list already
         asked = row["symbol"] or row["isin"]
         quotes = search(asked)
         if quotes is None:
@@ -746,6 +758,7 @@ def resolve_config_rows(rows: list[dict], search=None, currency=None) -> tuple[l
             continue
         if row["symbol"]:
             quote = next((q for q in quotes if q["symbol"].upper() == row["symbol"].upper()), None)
+            by_symbol[row["symbol"]] = row
             if quote is None and not row["name"]:
                 # perhaps a ticker typed without its exchange ending: say which listings come close
                 near = [q["symbol"] for q in quotes if q["symbol"].upper().split(".")[0] == row["symbol"].upper().split(".")[0]]
@@ -766,7 +779,7 @@ def resolve_config_rows(rows: list[dict], search=None, currency=None) -> tuple[l
             row["symbol"] = quote["symbol"]
             by_symbol[row["symbol"]] = row
         described = describe_listing(row["symbol"], quote)
-        row["name"] = row["name"] or (quote or {}).get("name", "")
+        row["name"] = row["name"] or fund_name((quote or {}).get("name", ""))
         row["group"] = row["group"] or (described["group"] if (quote or row["name"]) else "")
         row["sector"] = row["sector"] or described["sector"]
         row["country"] = row["country"] or described["country"]

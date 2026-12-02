@@ -311,6 +311,9 @@ const wordsOf = (s) =>
 const TICKER = /^\^?[A-Z0-9]{1,10}([.-][A-Z0-9]{1,4}){0,2}$/;
 const TICKER_ABROAD = /^[A-Z0-9]{1,10}(-[A-Z])?\.[A-Z]{1,2}$/;
 const SPLIT = ' · ';
+/* short forms that data providers use in fund names: a typed word also fits these */
+const SHORT = { hedged: ['hdg', 'hgd'], hdg: ['hedged'], accumulating: ['acc'], distributing: ['dist', 'dis'], dist: ['dis'], dis: ['dist'] };
+const wordFits = (typed, word) => word.startsWith(typed) || (SHORT[typed] || []).includes(word);
 
 let wantDirectory = false; /* the directory is a larger file: it is only fetched once the positions tab is opened */
 let names = { universe: null, directory: null, entries: [], byLabel: new Map(), bySym: new Map(), byIsin: new Map(), byName: new Map() };
@@ -373,13 +376,13 @@ const lookUp = (typed) => {
     if (e.listed && e.name.toLowerCase() === lower) return 2;
     if (ticker) return 3;
     if (e.name.toLowerCase() === lower) return 4;
-    if (typedWords.length && typedWords.every((t) => e.words.some((w) => w.startsWith(t)))) return e.listed ? 5 : 6;
+    if (typedWords.length && typedWords.every((t) => e.words.some((w) => wordFits(t, w)))) return e.listed ? 5 : 6;
     return null;
   };
   const found = [];
   for (const e of index.entries) {
     const near = nearness(e);
-    if (near != null) found.push({ e, near, order: near + (e.words[0] && typedWords[0] && e.words[0].startsWith(typedWords[0]) ? 0 : 0.5) + e.words.length / 100 });
+    if (near != null) found.push({ e, near, order: near + (e.words[0] && typedWords[0] && wordFits(typedWords[0], e.words[0]) ? 0 : 0.5) + e.words.length / 100 });
   }
   found.sort((a, b) => a.order - b.order);
   if (found.length) {
